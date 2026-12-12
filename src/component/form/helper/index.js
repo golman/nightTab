@@ -18,7 +18,7 @@ export const helper = function ({
 
     } else {
 
-      let textNode = document.createTextNode(text);
+      const textNode = document.createTextNode(text);
 
       helper.appendChild(textNode);
 

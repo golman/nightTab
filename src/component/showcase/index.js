@@ -726,7 +726,7 @@ showcase.area.assemble = () => {
     }),
   }
 
-  for (let key in icon.all) {
+  for (const key in icon.all) {
     showcase.control.icon.push(
       form.wrap({
         children: [

@@ -6,15 +6,15 @@ version.name = 'Nebulous Lobster';
 
 version.compare = (a, b) => {
 
-  let pa = a.split('.');
+  const pa = a.split('.');
 
-  let pb = b.split('.');
+  const pb = b.split('.');
 
   for (let i = 0; i < 3; i++) {
 
-    let na = Number(pa[i]);
+    const na = Number(pa[i]);
 
-    let nb = Number(pb[i]);
+    const nb = Number(pb[i]);
 
     if (na > nb) {
       return 1;

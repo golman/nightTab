@@ -387,7 +387,7 @@ headerSetting.edge = {
 
 headerSetting.update = () => {
 
-  for (let key in headerSetting.control) {
+  for (const key in headerSetting.control) {
 
     headerSetting.control[key].forEach((item) => {
       item.update();
@@ -1638,7 +1638,7 @@ headerSetting.search = (parent) => {
 
   const searchEngineList = [];
 
-  for (let key in searchEnginePreset) {
+  for (const key in searchEnginePreset) {
 
     searchEngineList.push({ id: `header-search-engine-selected-${key}`, labelText: searchEnginePreset[key].name, value: key });
 

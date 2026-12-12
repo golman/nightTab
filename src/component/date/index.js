@@ -223,14 +223,14 @@ export const Date = function () {
         separatorCharacter = '/';
       }
 
-      let parts = this.element.date.querySelectorAll('span');
+      const parts = this.element.date.querySelectorAll('span');
 
       if (parts.length > 1) {
 
         parts.forEach((item, i) => {
           if (i > 0) {
 
-            let separator = complexNode({
+            const separator = complexNode({
               tag: 'span',
               text: separatorCharacter,
               attr: [{

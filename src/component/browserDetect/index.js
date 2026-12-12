@@ -2,7 +2,7 @@ export const browserDetect = () => {
 
   const userAgent = navigator.userAgent;
 
-  let browserName = {
+  const browserName = {
     chrome: false,
     firefox: false,
     none: false

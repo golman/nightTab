@@ -244,7 +244,7 @@ export const ToolbarControl = function() {
 
           switch (state.get.current().toolbar.location) {
             case 'corner': {
-              let angle = state.get.current().theme.background.gradient.angle;
+              const angle = state.get.current().theme.background.gradient.angle;
 
               switch (state.get.current().toolbar.position) {
 

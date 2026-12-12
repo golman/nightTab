@@ -106,7 +106,7 @@ export const GroupArea = function({
       classList: ['group-control-button', 'group-control-edit'],
       func: () => {
 
-        let newGroupData = new StagedGroup();
+        const newGroupData = new StagedGroup();
 
         newGroupData.group = JSON.parse(JSON.stringify(groupData.group));
 
