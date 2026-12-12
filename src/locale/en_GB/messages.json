@@ -235,6 +235,18 @@
     "message": "Applying a Preset will replace the current Colour, Accent, Font, Style, Radius, Shadow, Shade and Background.",
     "description": "Helper text for preset theme."
   },
+  "menuContentThemePresetCommunity": {
+    "message": "Community themes",
+    "description": "Heading for community theme presets."
+  },
+  "menuContentThemePresetLegacy": {
+    "message": "Legacy",
+    "description": "Heading for legacy theme presets."
+  },
+  "menuContentThemePresetVariantLabel": {
+    "message": "Variant",
+    "description": "Select label for a theme family variant."
+  },
   "menuContentThemeSavedHelperPara1": {
     "message": "Saving a Theme will record the current Colour, Accent, Font, Style, Opacity, Radius, Shadow, Shade and Background.",
     "description": "Helper text for saved themes."
@@ -483,6 +495,14 @@
     "message": "Italic",
     "description": "Radio for italic display font style."
   },
+  "menuContentThemeFontDisplayFeatureSettingsLabel": {
+    "message": "Font feature settings",
+    "description": "Input for display font OpenType features."
+  },
+  "menuContentThemeFontFeatureSettingsHelper": {
+    "message": "Enter comma-separated four-character OpenType tags, such as 'calt', 'zero', 'cv14', 'ss01'. Single quotes are accepted; optional numeric values use CSS syntax, for example: \"zero\" 1. Features only change glyphs supported by the selected font; they do not change the font itself.",
+    "description": "Helper text for font feature settings."
+  },
   "menuContentThemeFontUiNameLabel": {
     "message": "User interface font",
     "description": "Input for UI font name."
@@ -534,6 +554,10 @@
   "menuContentThemeFontUiStyleItalic": {
     "message": "Italic",
     "description": "Radio for italic UI font style."
+  },
+  "menuContentThemeFontUiFeatureSettingsLabel": {
+    "message": "Font feature settings",
+    "description": "Input for UI font OpenType features."
   },
   "menuContentThemeRadius": {
     "message": "Corner radius",
@@ -2160,7 +2184,7 @@
     "description": "Label for bookmark tile visual icon."
   },
   "bookmarkFormDisplayVisualIconTextPlaceholder": {
-    "message": "FontAwesome Brands or Icons",
+    "message": "Font Awesome or Simple Icons",
     "description": "Placeholder for bookmark tile visual icon."
   },
   "bookmarkFormDisplayVisualIconRemove": {

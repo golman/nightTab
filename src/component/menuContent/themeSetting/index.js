@@ -20,7 +20,7 @@ import * as form from '../../form';
 
 import { Button } from '../../button';
 import { Collapse } from '../../collapse';
-import { PresetThemeTile } from '../../presetThemeTile';
+import { PresetThemeTile, applyActivePresetVariant } from '../../presetThemeTile';
 import { AccentPresetButton } from '../../accentPresetButton';
 import { Alert } from '../../alert';
 import { Link } from '../../link';
@@ -279,11 +279,11 @@ themeSetting.preset = (parent) => {
     text: [message.get('menuContentThemePresetHelperPara1')]
   });
 
-  const preset = () => {
+  const presetSection = (title, presets, showHeading = true) => {
 
     const themePresetElement = node('div|class:theme-preset');
 
-    themePreset.get().forEach((item) => {
+    presets.forEach((item) => {
 
       const presetTheme = new PresetThemeTile({
         presetThemeData: item
@@ -293,13 +293,69 @@ themeSetting.preset = (parent) => {
 
     });
 
-    return themePresetElement;
+    return node('section|class:theme-preset-section', [
+      ...(showHeading ? [node('h3|class:theme-preset-heading', [title])] : []),
+      themePresetElement
+    ]);
 
   };
 
+  const variantWrap = node('div|class:theme-preset-variant');
+  variantWrap.hidden = true;
+  const variantSelect = form.input.select({ id: 'theme-preset-variant' });
+  const variantLabel = form.label({ forInput: 'theme-preset-variant', text: message.get('menuContentThemePresetVariantLabel') });
+
+  themeSetting.control.preset.updateVariantOptions = (family) => {
+    if (!family?.variants) {
+      variantWrap.hidden = true;
+      return;
+    }
+
+    const style = state.get.current().theme.style === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : state.get.current().theme.style;
+    const variants = family.variants[style] || [];
+
+    variantWrap.hidden = state.get.current().theme.presetFamily !== family.id || variants.length < 2;
+
+    if (variantWrap.hidden) return;
+
+    const selectedId = state.get.current().theme.presetVariants?.[family.id]?.[style] || family.defaults?.[style];
+    variantSelect.replaceChildren(...variants.map((variant) => {
+      const option = node('option');
+      option.value = variant.id;
+      option.textContent = variant.name;
+      return option;
+    }));
+    variantSelect.value = variants.some(variant => variant.id === selectedId) ? selectedId : variants[0].id;
+  };
+
+  variantSelect.addEventListener('change', () => {
+    const family = themePreset.getCommunity().find(item => item.id === state.get.current().theme.presetFamily);
+    if (!family) return;
+
+    const style = state.get.current().theme.style === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : state.get.current().theme.style;
+
+    state.get.current().theme.presetVariants = state.get.current().theme.presetVariants || {};
+    state.get.current().theme.presetVariants[family.id] = state.get.current().theme.presetVariants[family.id] || {};
+    state.get.current().theme.presetVariants[family.id][style] = variantSelect.value;
+
+    applyActivePresetVariant(style);
+    data.save();
+  });
+
+  variantWrap.append(variantLabel, variantSelect);
+
   parent.appendChild(
     node('div', [
-      preset(),
+      presetSection(message.get('menuContentThemePresetCommunity'), themePreset.getCommunity()),
+      variantWrap,
+      node('details|class:theme-preset-legacy', [
+        node('summary|class:theme-preset-legacy-summary', [message.get('menuContentThemePresetLegacy')]),
+        presetSection(message.get('menuContentThemePresetLegacy'), themePreset.getLegacy(), false)
+      ]),
       themeSetting.control.preset.presetHelper.wrap()
     ])
   );
@@ -800,6 +856,22 @@ themeSetting.font = (parent) => {
     weightHelper: new Control_helperText({
       text: [message.get('menuContentThemeFontDisplayWeightHelperPara1')]
     }),
+    featureSettings: new Control_textReset({
+      object: state.get.current(),
+      path: 'theme.font.display.featureSettings',
+      id: 'theme-font-display-feature-settings',
+      value: state.get.current().theme.font.display.featureSettings || '',
+      defaultValue: '',
+      placeholder: "'calt', 'zero', 'cv14', 'ss01'",
+      labelText: message.get('menuContentThemeFontDisplayFeatureSettingsLabel'),
+      action: () => {
+        theme.font.featureSettings.render('display');
+        data.save();
+      }
+    }),
+    featureSettingsHelper: new Control_helperText({
+      text: [message.get('menuContentThemeFontFeatureSettingsHelper')]
+    }),
     style: new Control_radio({
       object: state.get.current(),
       radioGroup: [
@@ -888,6 +960,22 @@ themeSetting.font = (parent) => {
     weightHelper: new Control_helperText({
       text: [message.get('menuContentThemeFontUiWeightHelperPara1')]
     }),
+    featureSettings: new Control_textReset({
+      object: state.get.current(),
+      path: 'theme.font.ui.featureSettings',
+      id: 'theme-font-ui-feature-settings',
+      value: state.get.current().theme.font.ui.featureSettings || '',
+      defaultValue: '',
+      placeholder: "'calt', 'zero', 'cv14', 'ss01'",
+      labelText: message.get('menuContentThemeFontUiFeatureSettingsLabel'),
+      action: () => {
+        theme.font.featureSettings.render('ui');
+        data.save();
+      }
+    }),
+    featureSettingsHelper: new Control_helperText({
+      text: [message.get('menuContentThemeFontFeatureSettingsHelper')]
+    }),
     style: new Control_radio({
       object: state.get.current(),
       radioGroup: [
@@ -926,7 +1014,9 @@ themeSetting.font = (parent) => {
                 ]
               }),
               themeSetting.control.font.display.style.inputButton(),
-              themeSetting.control.font.display.weightHelper.wrap()
+              themeSetting.control.font.display.weightHelper.wrap(),
+              themeSetting.control.font.display.featureSettings.wrap(),
+              themeSetting.control.font.display.featureSettingsHelper.wrap()
             ]
           })
         ]
@@ -951,7 +1041,9 @@ themeSetting.font = (parent) => {
                 ]
               }),
               themeSetting.control.font.ui.style.inputButton(),
-              themeSetting.control.font.ui.weightHelper.wrap()
+              themeSetting.control.font.ui.weightHelper.wrap(),
+              themeSetting.control.font.ui.featureSettings.wrap(),
+              themeSetting.control.font.ui.featureSettingsHelper.wrap()
             ]
           })
         ]

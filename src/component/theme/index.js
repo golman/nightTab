@@ -110,27 +110,59 @@ theme.font.ui = {
   }
 };
 
+theme.font.featureSettings = {
+  parse: (value) => {
+    const settings = trimString(value);
+
+    if (!isValidString(settings) || settings.toLowerCase() === 'normal') {
+      return 'normal';
+    }
+
+    const features = settings.split(',').map((item) => {
+      const match = trimString(item).match(/^["']([a-zA-Z0-9]{4})["'](?:\s+([0-9]+))?$/);
+
+      if (!match) {
+        return false;
+      }
+
+      return `"${match[1]}" ${match[2] || 1}`;
+    });
+
+    if (features.some((item) => item === false)) {
+      return 'normal';
+    }
+
+    return features.join(', ');
+  },
+  render: (type) => {
+    const settings = state.get.current().theme.font[type].featureSettings;
+    const html = document.querySelector('html');
+
+    html.style.setProperty(`--theme-font-${type}-feature-settings`, theme.font.featureSettings.parse(settings));
+  }
+};
+
 theme.color = {
   render: () => {
     const html = document.querySelector('html');
 
-    let shades = (state.get.current().theme.color.contrast.end - state.get.current().theme.color.contrast.start) / (state.get.current().theme.color.shades - 1);
+    const shades = (state.get.current().theme.color.contrast.end - state.get.current().theme.color.contrast.start) / (state.get.current().theme.color.shades - 1);
 
     for (var type in state.get.current().theme.color.range) {
 
       for (var i = 0; i < state.get.current().theme.color.shades; i++) {
 
-        let hsl = JSON.parse(JSON.stringify(state.get.current().theme.color.range[type]));
+        const hsl = JSON.parse(JSON.stringify(state.get.current().theme.color.range[type]));
 
         hsl.l = Math.round((shades * i) + state.get.current().theme.color.contrast.start);
 
-        let rgb = convertColor.hsl.rgb(hsl);
+        const rgb = convertColor.hsl.rgb(hsl);
 
-        for (let key in rgb) {
+        for (const key in rgb) {
           html.style.setProperty(`--theme-${type}-${i + 1}-${key}`, rgb[key]);
         }
 
-        for (let key in hsl) {
+        for (const key in hsl) {
           html.style.setProperty(`--theme-${type}-${i + 1}-${key}`, hsl[key]);
         }
 
@@ -275,7 +307,7 @@ theme.style = {
       theme.style.initial();
     });
   },
-  initial: () => {
+  initial: ({ dispatch = true } = {}) => {
     switch (state.get.current().theme.style) {
 
       case 'dark':
@@ -294,6 +326,8 @@ theme.style = {
         break;
 
     }
+
+    if (dispatch) window.dispatchEvent(new Event('nighttab-style-change'));
   },
   dark: () => {
     state.get.current().theme.style = 'dark';
@@ -447,6 +481,8 @@ theme.init = () => {
   theme.accent.cycle.bind();
   theme.font.display.load();
   theme.font.ui.load();
+  theme.font.featureSettings.render('display');
+  theme.font.featureSettings.render('ui');
   theme.background.area.render();
   theme.background.image.render();
   theme.background.video.render();

@@ -19,9 +19,44 @@ import { applyCSSState } from '../../utility/applyCSSState';
 
 import './index.css';
 
+let activePresetFamilyTile = false;
+let pairedPresetStyleOverride = false;
+
+const currentStyle = () => {
+  if (state.get.current().theme.style === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  return state.get.current().theme.style;
+};
+
+export const applyActivePresetVariant = (style = currentStyle()) => {
+  if (!activePresetFamilyTile) return;
+
+  pairedPresetStyleOverride = style;
+  activePresetFamilyTile.element.preset.button.click();
+  activePresetFamilyTile.refreshPreview();
+  pairedPresetStyleOverride = false;
+};
+
+window.addEventListener('nighttab-style-change', () => applyActivePresetVariant());
+
 export const PresetThemeTile = function ({
   presetThemeData = false
 } = {}) {
+
+  const isPresetFamily = Boolean(presetThemeData.variants);
+  const getCurrentVariant = (style = currentStyle()) => {
+    if (!isPresetFamily) return false;
+
+    const variants = presetThemeData.variants[style] || [];
+    const selectedId = state.get.current().theme.presetVariants?.[presetThemeData.id]?.[style];
+
+    return variants.find(variant => variant.id === selectedId)
+      || variants.find(variant => variant.id === presetThemeData.defaults?.[style])
+      || variants[0];
+  };
+  const previewPresetData = () => isPresetFamily ? getCurrentVariant().data : presetThemeData;
 
   this.element = {
     tile: node('div|class:theme-preset-tile'),
@@ -36,7 +71,32 @@ export const PresetThemeTile = function ({
       block: true,
       func: () => {
 
-        const newPresetData = JSON.parse(JSON.stringify(presetThemeData));
+        const isModeSwitch = Boolean(pairedPresetStyleOverride);
+
+        if (isPresetFamily && !isModeSwitch && state.get.current().theme.style !== 'system') {
+          state.get.current().theme.style = 'system';
+          theme.style.initial({ dispatch: false });
+          applyCSSClass('theme.style');
+          themeSetting.control.style.update();
+        }
+
+        const selectedStyle = isPresetFamily ? (pairedPresetStyleOverride || currentStyle()) : false;
+        const selectedVariant = isPresetFamily ? getCurrentVariant(selectedStyle) : false;
+        const selectedPresetData = isPresetFamily ? selectedVariant.data : presetThemeData;
+        const newPresetData = JSON.parse(JSON.stringify(selectedPresetData));
+
+        if (isPresetFamily) {
+          activePresetFamilyTile = this;
+          state.get.current().theme.presetFamily = presetThemeData.id;
+          state.get.current().theme.presetVariants = state.get.current().theme.presetVariants || {};
+          state.get.current().theme.presetVariants[presetThemeData.id] = state.get.current().theme.presetVariants[presetThemeData.id] || {};
+          state.get.current().theme.presetVariants[presetThemeData.id][selectedStyle] = selectedVariant.id;
+          state.get.current().theme.presetAppliedStyle = selectedStyle;
+        } else {
+          activePresetFamilyTile = false;
+          state.get.current().theme.presetFamily = false;
+          state.get.current().theme.presetAppliedStyle = false;
+        }
 
         state.get.current().theme.color.range.primary.h = newPresetData.color.range.primary.h;
 
@@ -48,35 +108,50 @@ export const PresetThemeTile = function ({
 
         state.get.current().theme.accent.rgb = newPresetData.accent.rgb;
 
-        state.get.current().theme.font = newPresetData.font;
+        if (!isModeSwitch) {
+          state.get.current().theme.font = newPresetData.font;
 
-        state.get.current().theme.background = newPresetData.background;
+          state.get.current().theme.font.display.featureSettings = newPresetData.font.display.featureSettings || '';
 
-        state.get.current().theme.radius = newPresetData.radius;
+          state.get.current().theme.font.ui.featureSettings = newPresetData.font.ui.featureSettings || '';
 
-        state.get.current().theme.shadow = newPresetData.shadow;
+          state.get.current().theme.background = newPresetData.background;
 
-        state.get.current().theme.style = newPresetData.style;
+          state.get.current().theme.radius = newPresetData.radius;
 
-        state.get.current().theme.shade = newPresetData.shade;
+          state.get.current().theme.shadow = newPresetData.shadow;
+        } else {
+          state.get.current().theme.background.color = newPresetData.background.color;
+          state.get.current().theme.background.gradient = newPresetData.background.gradient;
+        }
 
-        state.get.current().theme.opacity = newPresetData.opacity;
+        if (!isPresetFamily) state.get.current().theme.style = newPresetData.style;
 
-        state.get.current().theme.layout = newPresetData.layout;
+        if (!isModeSwitch) {
+          state.get.current().theme.shade = newPresetData.shade;
 
-        state.get.current().theme.header = newPresetData.header;
+          state.get.current().theme.opacity = newPresetData.opacity;
 
-        state.get.current().theme.bookmark = newPresetData.bookmark;
+          state.get.current().theme.layout = newPresetData.layout;
 
-        state.get.current().theme.group = newPresetData.group;
+          state.get.current().theme.header = newPresetData.header;
 
-        state.get.current().theme.toolbar = newPresetData.toolbar;
+          state.get.current().theme.bookmark = newPresetData.bookmark;
+
+          state.get.current().theme.group = newPresetData.group;
+
+          state.get.current().theme.toolbar = newPresetData.toolbar;
+        }
 
         theme.color.render();
 
         theme.font.display.load();
 
         theme.font.ui.load();
+
+        theme.font.featureSettings.render('display');
+
+        theme.font.featureSettings.render('ui');
 
         theme.background.image.render();
 
@@ -100,11 +175,15 @@ export const PresetThemeTile = function ({
 
         themeSetting.control.font.display.style.update();
 
+        themeSetting.control.font.display.featureSettings.update();
+
         themeSetting.control.font.ui.name.update();
 
         themeSetting.control.font.ui.weight.update();
 
         themeSetting.control.font.ui.style.update();
+
+        themeSetting.control.font.ui.featureSettings.update();
 
         themeSetting.control.radius.update();
 
@@ -308,6 +387,8 @@ export const PresetThemeTile = function ({
 
         header.element.search.update.style();
 
+        themeSetting.control.preset.updateVariantOptions?.(presetThemeData);
+
         data.save();
 
       }
@@ -318,27 +399,27 @@ export const PresetThemeTile = function ({
 
     const shadeSteps = 4;
 
-    let hsl = presetThemeData.color.range.primary;
+    const hsl = previewPresetData().color.range.primary;
 
-    hsl.l = Math.round(presetThemeData.color.contrast.start + ((presetThemeData.color.contrast.end - presetThemeData.color.contrast.start) / 2));
+    hsl.l = Math.round(previewPresetData().color.contrast.start + ((previewPresetData().color.contrast.end - previewPresetData().color.contrast.start) / 2));
 
-    let shadeStep = Math.round((presetThemeData.color.contrast.end - presetThemeData.color.contrast.start) / 10);
+    const shadeStep = Math.round((previewPresetData().color.contrast.end - previewPresetData().color.contrast.start) / 10);
 
     for (let i = 1; i <= shadeSteps; i++) {
 
-      let darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
+      const darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
 
-      let lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
+      const lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
 
-      if (presetThemeData.style == 'dark') {
+      if (previewPresetData().style == 'dark') {
 
         darken();
 
-      } else if (presetThemeData.style == 'light') {
+      } else if (previewPresetData().style == 'light') {
 
         lighten();
 
-      } else if (presetThemeData.style == 'system') {
+      } else if (previewPresetData().style == 'system') {
 
         if (window.matchMedia('(prefers-color-scheme:dark)').matches) {
           darken();
@@ -352,7 +433,7 @@ export const PresetThemeTile = function ({
 
       if (hsl.l > 100) { hsl.l = 100; }
 
-      let rgb = convertColor.hsl.rgb(hsl);
+      const rgb = convertColor.hsl.rgb(hsl);
 
       this.element.tile.style.setProperty('--theme-preset-background-0' + i + '-rgb-r', rgb.r);
       this.element.tile.style.setProperty('--theme-preset-background-0' + i + '-rgb-g', rgb.g);
@@ -369,9 +450,9 @@ export const PresetThemeTile = function ({
 
     this.element.tile.style.setProperty('--theme-preset-text', '0, 0%, calc(((((var(--theme-preset-background-01-rgb-r) * var(--theme-t-r)) + (var(--theme-preset-background-01-rgb-g) * var(--theme-t-g)) + (var(--theme-preset-background-01-rgb-b) * var(--theme-t-b))) / 255) - var(--theme-t)) * -10000000%)');
 
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-r', presetThemeData.accent.rgb.r);
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-g', presetThemeData.accent.rgb.g);
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-b', presetThemeData.accent.rgb.b);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-r', previewPresetData().accent.rgb.r);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-g', previewPresetData().accent.rgb.g);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-b', previewPresetData().accent.rgb.b);
 
     this.element.tile.style.setProperty('--theme-preset-accent', 'var(--theme-preset-accent-rgb-r), var(--theme-preset-accent-rgb-g), var(--theme-preset-accent-rgb-b)');
 
@@ -409,6 +490,21 @@ export const PresetThemeTile = function ({
 
   };
 
+  this.refreshPreview = () => {
+    this.element.preview.replaceChildren();
+    this.previewTile();
+  };
+
   this.assemble();
+
+  if (isPresetFamily && state.get.current().theme.presetFamily === presetThemeData.id) {
+    activePresetFamilyTile = this;
+
+    if (state.get.current().theme.presetAppliedStyle !== currentStyle()) {
+      applyActivePresetVariant();
+    } else {
+      themeSetting.control.preset.updateVariantOptions?.(presetThemeData);
+    }
+  }
 
 };

@@ -58,6 +58,10 @@ export const CustomThemeTile = function({
 
         state.get.current().theme.font = newCustomThemeData.theme.font;
 
+        state.get.current().theme.font.display.featureSettings = newCustomThemeData.theme.font.display.featureSettings || '';
+
+        state.get.current().theme.font.ui.featureSettings = newCustomThemeData.theme.font.ui.featureSettings || '';
+
         state.get.current().theme.background = newCustomThemeData.theme.background;
 
         state.get.current().theme.radius = newCustomThemeData.theme.radius;
@@ -86,6 +90,10 @@ export const CustomThemeTile = function({
 
         theme.font.ui.load();
 
+        theme.font.featureSettings.render('display');
+
+        theme.font.featureSettings.render('ui');
+
         theme.background.image.render();
 
         theme.background.video.clear();
@@ -108,11 +116,15 @@ export const CustomThemeTile = function({
 
         themeSetting.control.font.display.style.update();
 
+        themeSetting.control.font.display.featureSettings.update();
+
         themeSetting.control.font.ui.name.update();
 
         themeSetting.control.font.ui.weight.update();
 
         themeSetting.control.font.ui.style.update();
+
+        themeSetting.control.font.ui.featureSettings.update();
 
         themeSetting.control.radius.update();
 
@@ -337,7 +349,7 @@ export const CustomThemeTile = function({
 
         menu.close();
 
-        let newCustomThemeData = new StagedCustomTheme(JSON.parse(JSON.stringify(customThemeData.theme)));
+        const newCustomThemeData = new StagedCustomTheme(JSON.parse(JSON.stringify(customThemeData.theme)));
 
         newCustomThemeData.position = JSON.parse(JSON.stringify(customThemeData.position));
 
@@ -408,17 +420,17 @@ export const CustomThemeTile = function({
 
     const shadeSteps = 4;
 
-    let hsl = customThemeData.theme.color.range.primary;
+    const hsl = customThemeData.theme.color.range.primary;
 
     hsl.l = Math.round(customThemeData.theme.color.contrast.start + ((customThemeData.theme.color.contrast.end - customThemeData.theme.color.contrast.start) / 2));
 
-    let shadeStep = Math.round((customThemeData.theme.color.contrast.end - customThemeData.theme.color.contrast.start) / 10);
+    const shadeStep = Math.round((customThemeData.theme.color.contrast.end - customThemeData.theme.color.contrast.start) / 10);
 
     for (let i = 1; i <= shadeSteps; i++) {
 
-      let darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
+      const darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
 
-      let lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
+      const lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
 
       if (customThemeData.theme.style == 'dark') {
 
@@ -442,7 +454,7 @@ export const CustomThemeTile = function({
 
       if (hsl.l > 100) { hsl.l = 100; }
 
-      let rgb = convertColor.hsl.rgb(hsl);
+      const rgb = convertColor.hsl.rgb(hsl);
 
       this.element.tile.style.setProperty('--theme-custom-background-0' + i + '-rgb-r', rgb.r);
       this.element.tile.style.setProperty('--theme-custom-background-0' + i + '-rgb-g', rgb.g);

@@ -84,8 +84,8 @@ state.default = {
     color: { range: { primary: { h: 222, s: 14 } }, contrast: { start: 17, end: 83 }, shades: 14 },
     accent: { hsl: { h: 221, s: 100, l: 50 }, rgb: { r: 0, g: 80, b: 255 }, random: { active: false, style: 'any' }, cycle: { active: false, speed: 300, step: 10 } },
     font: {
-      display: { name: '', weight: 400, style: 'normal' },
-      ui: { name: '', weight: 400, style: 'normal' }
+      display: { name: '', weight: 400, style: 'normal', featureSettings: '' },
+      ui: { name: '', weight: 400, style: 'normal', featureSettings: '' }
     },
     background: {
       type: 'theme',
@@ -105,6 +105,9 @@ state.default = {
     group: { toolbar: { opacity: 100 } },
     toolbar: { opacity: 100 },
     style: 'dark',
+    presetFamily: false,
+    presetVariants: {},
+    presetAppliedStyle: false,
     radius: 25,
     shadow: 75,
     shade: { opacity: 30, blur: 0 },

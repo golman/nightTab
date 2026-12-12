@@ -1,6 +1,7 @@
 import { acrid } from './acrid';
 import { aerial } from './aerial';
 import { app } from './app';
+import { alabaster, catppuccin, dracula, duxLabs, everforest, github, gruvbox, kanagawa, oneDarkPro, rosePine, solarized, tokyoNight } from './community';
 import { azure } from './azure';
 import { bean } from './bean';
 import { black } from './black';
@@ -46,8 +47,59 @@ import { white } from './white';
 
 const themePreset = {};
 
-themePreset.get = () => {
-  return [
+const sortByName = (themes) => themes.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+const makeFamily = (id, name, presets, defaults = {}) => {
+  const variants = { dark: [], light: [] };
+
+  ['dark', 'light'].forEach((style) => {
+    const presetList = Array.isArray(presets.variants[style]) ? presets.variants[style] : [presets.variants[style]];
+
+    presetList.filter(Boolean).forEach((preset) => {
+      let variantName = preset.name.replace(name, '').trim();
+      variantName = variantName.replace(/^(Dark|Light)\s+/i, '');
+
+      if (!variantName) {
+        if (name === 'Tokyo Night') {
+          variantName = 'Night';
+        } else if (name === 'Rosé Pine') {
+          variantName = 'Main';
+        } else {
+          variantName = 'Default';
+        }
+      }
+
+      const variantId = variantName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || style;
+
+      variants[style].push({ id: variantId, name: variantName, data: preset });
+    });
+  });
+
+  variants.dark = sortByName(variants.dark);
+  variants.light = sortByName(variants.light);
+
+  return { id, name, variants, defaults };
+};
+
+themePreset.getCommunity = () => {
+  return sortByName([
+    makeFamily('alabaster', 'Alabaster', alabaster),
+    makeFamily('catppuccin', 'Catppuccin', { variants: { dark: catppuccin.filter(preset => preset.style === 'dark'), light: catppuccin.filter(preset => preset.style === 'light') } }, { dark: 'mocha', light: 'latte' }),
+    makeFamily('dracula', 'Dracula / Alucard', dracula),
+    makeFamily('dux-labs', 'Dux Labs', duxLabs),
+    makeFamily('everforest', 'Everforest', { variants: { dark: everforest.filter(preset => preset.style === 'dark'), light: everforest.filter(preset => preset.style === 'light') } }, { dark: 'medium', light: 'medium' }),
+    makeFamily('github', 'GitHub', github),
+    makeFamily('gruvbox', 'Gruvbox', gruvbox),
+    makeFamily('kanagawa', 'Kanagawa', { variants: { dark: kanagawa.filter(preset => preset.style === 'dark'), light: kanagawa.filter(preset => preset.style === 'light') } }, { dark: 'wave', light: 'lotus' }),
+    makeFamily('one-dark-pro', 'One Dark Pro', oneDarkPro),
+    makeFamily('rose-pine', 'Rosé Pine', { variants: { dark: rosePine.filter(preset => preset.style === 'dark'), light: rosePine.filter(preset => preset.style === 'light') } }, { dark: 'main', light: 'dawn' }),
+    makeFamily('solarized', 'Solarized', solarized),
+    makeFamily('tokyo-night', 'Tokyo Night', { variants: { dark: tokyoNight.filter(preset => preset.style === 'dark'), light: tokyoNight.filter(preset => preset.style === 'light') } }, { dark: 'night', light: 'day' }),
+  ]);
+};
+
+themePreset.getLegacy = () => {
+  return sortByName([
     app,
     black,
     white,
@@ -93,7 +145,7 @@ themePreset.get = () => {
     umbra,
     vanadium,
     viper
-  ];
+  ]);
 };
 
 export { themePreset };

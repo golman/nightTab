@@ -15,9 +15,11 @@
   --theme-font-display-name: "Fjalla One", sans-serif;
   --theme-font-display-weight: 400;
   --theme-font-display-style: "normal";
+  --theme-font-display-feature-settings: normal;
   --theme-font-ui-name: "Open Sans", sans-serif;
   --theme-font-ui-weight: 400;
   --theme-font-ui-style: "normal";
+  --theme-font-ui-feature-settings: normal;
 }
 
 :root {
