@@ -207,6 +207,8 @@ debugSetting.bookmark = (parent) => {
 
           if (randomIcon.styles.includes('solid')) {
             newBookmarkData.link.display.visual.icon.prefix = 'fas';
+          } else if (randomIcon.styles.includes('regular')) {
+            newBookmarkData.link.display.visual.icon.prefix = 'far';
           } else if (randomIcon.styles.includes('brands')) {
             newBookmarkData.link.display.visual.icon.prefix = 'fab';
           }

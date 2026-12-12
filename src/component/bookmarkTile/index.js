@@ -38,7 +38,9 @@ const BookmarkTile = function({
           visual: node('div|class:bookmark-display-visual'),
           letter: complexNode({ tag: 'div', text: bookmarkData.link.display.visual.letter.text, attr: [{ key: 'class', value: 'bookmark-display-visual-letter' }] }),
           icon: node('div|class:bookmark-display-visual-icon'),
-          faIcon: node('div|class:' + bookmarkData.link.display.visual.icon.prefix + ' fa-' + bookmarkData.link.display.visual.icon.name),
+          faIcon: node('div|class:' + (bookmarkData.link.display.visual.icon.prefix === 'si'
+            ? 'si si-' + bookmarkData.link.display.visual.icon.name
+            : bookmarkData.link.display.visual.icon.prefix + ' fa-' + bookmarkData.link.display.visual.icon.name)),
           image: node('div|class:bookmark-display-visual-image')
         },
         name: {
@@ -127,7 +129,7 @@ const BookmarkTile = function({
       classList: ['bookmark-control-button', 'bookmark-control-edit'],
       func: () => {
 
-        let newBookmarkData = new StagedBookmark();
+        const newBookmarkData = new StagedBookmark();
 
         newBookmarkData.link = JSON.parse(JSON.stringify(bookmarkData.link));
 
