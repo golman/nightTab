@@ -307,6 +307,8 @@ data.load = () => {
       dataToLoad = data.update(dataToLoad);
     }
 
+    dataToLoad.state = state.normalize(dataToLoad.state);
+
     return dataToLoad;
   } else {
     return false;

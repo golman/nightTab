@@ -269,22 +269,50 @@ state.get = {
   option: () => { return JSON.parse(JSON.stringify(state.option)); }
 };
 
+state.normalize = (source) => {
+  const mergeDefaults = (defaults, value) => {
+    if (Array.isArray(defaults)) {
+      return Array.isArray(value) ? value : defaults;
+    }
+
+    if (defaults && typeof defaults === 'object') {
+      const merged = value && typeof value === 'object' && !Array.isArray(value)
+        ? { ...value }
+        : {};
+
+      Object.keys(defaults).forEach((key) => {
+        merged[key] = Object.prototype.hasOwnProperty.call(merged, key)
+          ? mergeDefaults(defaults[key], merged[key])
+          : mergeDefaults(defaults[key], undefined);
+      });
+
+      return merged;
+    }
+
+    return value === undefined ? defaults : value;
+  };
+
+  return mergeDefaults(state.default, source);
+};
+
 state.set = {
   restore: {
     setup: (dataToRestore) => {
 
-      state.current.language = dataToRestore.state.language;
-      state.current.layout = dataToRestore.state.layout;
-      state.current.header = dataToRestore.state.header;
-      state.current.bookmark = dataToRestore.state.bookmark;
-      state.current.group = dataToRestore.state.group;
-      state.current.toolbar = dataToRestore.state.toolbar;
+      const normalizedState = state.normalize(dataToRestore.state);
+
+      state.current.language = normalizedState.language;
+      state.current.layout = normalizedState.layout;
+      state.current.header = normalizedState.header;
+      state.current.bookmark = normalizedState.bookmark;
+      state.current.group = normalizedState.group;
+      state.current.toolbar = normalizedState.toolbar;
       console.log('setup restored');
 
     },
     theme: (dataToRestore) => {
 
-      state.current.theme = dataToRestore.state.theme;
+      state.current.theme = state.normalize(dataToRestore.state).theme;
       console.log('theme restored');
 
     }
