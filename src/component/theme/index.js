@@ -23,6 +23,7 @@ import WebFont from 'webfontloader';
 import './index.css';
 
 const theme = {};
+theme.font = {};
 
 // Give locally installed fonts an explicit @font-face source. This helps
 // browsers resolve names such as "JetBrainsMono Nerd Font" on regular web
@@ -51,8 +52,6 @@ theme.font.localFace = (slot, familyName) => {
   return localFamily;
 
 };
-
-theme.font = {};
 
 theme.font.display = {
   timer: false,
