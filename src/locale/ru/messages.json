@@ -456,8 +456,40 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontDisplayNameHelperPara2": {
-    "message": "Введите название шрифта из Google Fonts или точное имя установленного шрифта, включая заглавные буквы и пробелы, например «Fredoka One» или «JetBrainsMono Nerd Font».",
+    "message": "Введите название из Google Fonts или точное имя установленного семейства, затем нажмите «Загрузить установленный шрифт». При первом запуске разрешите браузеру доступ к локальным шрифтам. Например: «Fredoka One» или «JetBrainsMono Nerd Font».",
     "description": "Helper text for display font name."
+  },
+  "menuContentThemeFontLoadLocalButton": {
+    "message": "Загрузить установленный шрифт",
+    "description": "Button to load a locally installed font."
+  },
+  "menuContentThemeFontLocalUnsupported": {
+    "message": "Этот браузер не поддерживает загрузку установленных шрифтов.",
+    "description": "Status when the browser lacks Local Font Access API support."
+  },
+  "menuContentThemeFontLocalEnterName": {
+    "message": "Сначала введите имя установленного шрифта.",
+    "description": "Status when no local font name was entered."
+  },
+  "menuContentThemeFontLocalNotFound": {
+    "message": "Установленный шрифт с таким именем не найден.",
+    "description": "Status when the entered local font was not found."
+  },
+  "menuContentThemeFontLocalLoaded": {
+    "message": "Шрифт загружен и сохранён для этого сайта на этом устройстве.",
+    "description": "Status when the local font was loaded successfully."
+  },
+  "menuContentThemeFontLocalNotCached": {
+    "message": "Шрифт загружен для этой сессии, но не сохранён для следующего посещения.",
+    "description": "Status when local font data was loaded but not cached."
+  },
+  "menuContentThemeFontLocalDenied": {
+    "message": "Доступ к шрифтам запрещён. Разрешите его в запросе браузера или настройках сайта.",
+    "description": "Status when the user denies access to local fonts."
+  },
+  "menuContentThemeFontLocalError": {
+    "message": "Не удалось загрузить установленный шрифт.",
+    "description": "Status when loading local font data fails."
   },
   "menuContentThemeFontDisplayNameHelperPara3": {
     "message": "Очистите поле, чтобы использовать шрифт по умолчанию «Fjalla One».",
@@ -508,7 +540,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontUiNameHelperPara2": {
-    "message": "Введите название шрифта из Google Fonts или точное имя установленного шрифта, включая заглавные буквы и пробелы, например «Roboto» или «JetBrainsMono Nerd Font».",
+    "message": "Введите название из Google Fonts или точное имя установленного семейства, затем нажмите «Загрузить установленный шрифт». При первом запуске разрешите браузеру доступ к локальным шрифтам. Например: «Roboto» или «JetBrainsMono Nerd Font».",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara3": {

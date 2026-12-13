@@ -808,6 +808,14 @@ themeSetting.font = (parent) => {
         message.get('menuContentThemeFontDisplayNameHelperPara3')
       ]
     }),
+    localStatus: node('div|role:status'),
+    localButton: new Button({
+      text: message.get('menuContentThemeFontLoadLocalButton'),
+      style: ['line'],
+      func: () => {
+        theme.font.loadLocal('display', state.get.current().theme.font.display.name, themeSetting.control.font.display.localStatus);
+      }
+    }),
     weight: new Control_slider({
       object: state.get.current(),
       path: 'theme.font.display.weight',
@@ -912,6 +920,14 @@ themeSetting.font = (parent) => {
         message.get('menuContentThemeFontUiNameHelperPara3')
       ]
     }),
+    localStatus: node('div|role:status'),
+    localButton: new Button({
+      text: message.get('menuContentThemeFontLoadLocalButton'),
+      style: ['line'],
+      func: () => {
+        theme.font.loadLocal('ui', state.get.current().theme.font.ui.name, themeSetting.control.font.ui.localStatus);
+      }
+    }),
     weight: new Control_slider({
       object: state.get.current(),
       path: 'theme.font.ui.weight',
@@ -996,6 +1012,8 @@ themeSetting.font = (parent) => {
   parent.appendChild(
     node('div', [
       themeSetting.control.font.display.name.wrap(),
+      themeSetting.control.font.display.localButton.button,
+      themeSetting.control.font.display.localStatus,
       themeSetting.control.font.display.nameHelper.wrap(),
       form.wrap({
         children: [
@@ -1023,6 +1041,8 @@ themeSetting.font = (parent) => {
       }),
       node('hr'),
       themeSetting.control.font.ui.name.wrap(),
+      themeSetting.control.font.ui.localButton.button,
+      themeSetting.control.font.ui.localStatus,
       themeSetting.control.font.ui.nameHelper.wrap(),
       form.wrap({
         children: [

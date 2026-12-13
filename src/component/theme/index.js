@@ -1,4 +1,5 @@
 import { state } from '../state';
+import { message } from '../message';
 import { APP_NAME } from '../../constant';
 import { toolbar } from '../toolbar';
 import { bookmark } from '../bookmark';
@@ -25,31 +26,145 @@ import './index.css';
 const theme = {};
 theme.font = {};
 
-// Give locally installed fonts an explicit @font-face source. This helps
-// browsers resolve names such as "JetBrainsMono Nerd Font" on regular web
-// pages, where relying only on a bare font-family name can behave differently
-// from an extension page.
-theme.font.localFace = (slot, familyName) => {
+theme.font.local = { display: false, ui: false };
+theme.font.localFaces = { display: [], ui: [] };
 
-  const styleId = 'nighttab-local-font-' + slot;
-  let style = document.getElementById(styleId);
+theme.font.localFamilyName = (slot) => 'nightTabLocal' + (slot === 'display' ? 'Display' : 'Ui');
 
-  if (!style) {
-    style = document.createElement('style');
-    style.id = styleId;
-    document.head.appendChild(style);
+theme.font.storage = (mode, key, value = false) => new Promise((resolve, reject) => {
+
+  if (!window.indexedDB) {
+    reject(new Error('IndexedDB is unavailable'));
+    return;
   }
 
-  if (!isValidString(familyName)) {
-    style.textContent = '';
-    return false;
+  const request = window.indexedDB.open('nightTabLocalFonts', 1);
+
+  request.onupgradeneeded = () => {
+    request.result.createObjectStore('fonts');
+  };
+
+  request.onerror = () => reject(request.error);
+
+  request.onsuccess = () => {
+    const database = request.result;
+    const transaction = database.transaction('fonts', mode === 'get' ? 'readonly' : 'readwrite');
+    const store = transaction.objectStore('fonts');
+    const operation = mode === 'get' ? store.get(key) : store.put(value, key);
+
+    operation.onsuccess = () => resolve(operation.result);
+    operation.onerror = () => reject(operation.error);
+    transaction.oncomplete = () => database.close();
+    transaction.onerror = () => reject(transaction.error);
+  };
+
+});
+
+theme.font.installLocalFaces = async (slot, familyName, faces) => {
+
+  const localFamily = theme.font.localFamilyName(slot);
+
+  theme.font.localFaces[slot].forEach((fontFace) => document.fonts.delete(fontFace));
+  theme.font.localFaces[slot] = [];
+
+  for (const face of faces) {
+    const fontFace = new FontFace(localFamily, face.data, {
+      weight: face.weight,
+      style: face.style
+    });
+
+    await fontFace.load();
+    document.fonts.add(fontFace);
+    theme.font.localFaces[slot].push(fontFace);
   }
 
-  const escapedFamilyName = familyName.replace(/[\\"\n\r]/g, (character) => '\\' + character);
-  const localFamily = 'nightTabLocal' + (slot === 'display' ? 'Display' : 'Ui');
-  style.textContent = '@font-face { font-family: "' + localFamily + '"; src: local("' + escapedFamilyName + '"); }';
+  theme.font.local[slot] = familyName;
 
-  return localFamily;
+  if (slot === 'display') {
+    theme.font.display.render();
+  } else {
+    theme.font.ui.render();
+  }
+
+};
+
+theme.font.restoreLocal = async (slot, familyName) => {
+
+  if (!isValidString(familyName)) { return; }
+
+  try {
+    const storedFont = await theme.font.storage('get', slot);
+
+    if (storedFont && storedFont.familyName.toLowerCase() === familyName.toLowerCase() && state.get.current().theme.font[slot].name.toLowerCase() === familyName.toLowerCase()) {
+      await theme.font.installLocalFaces(slot, storedFont.familyName, storedFont.faces);
+    }
+  } catch (error) {
+    // The local Google Fonts fallback remains available if cached font data cannot be read.
+  }
+
+};
+
+theme.font.loadLocal = async (slot, familyName, statusElement) => {
+
+  const setStatus = (key) => {
+    if (statusElement) {
+      statusElement.textContent = message.get(key);
+    }
+  };
+
+  if (!window.queryLocalFonts || !window.FontFace) {
+    setStatus('menuContentThemeFontLocalUnsupported');
+    return;
+  }
+
+  const requestedFamily = trimString(familyName);
+
+  if (!isValidString(requestedFamily)) {
+    setStatus('menuContentThemeFontLocalEnterName');
+    return;
+  }
+
+  try {
+    const availableFonts = await window.queryLocalFonts();
+    const matchingFonts = availableFonts.filter((font) => [font.family, font.fullName, font.postscriptName].some((name) => name && name.toLowerCase() === requestedFamily.toLowerCase()));
+
+    if (matchingFonts.length === 0) {
+      setStatus('menuContentThemeFontLocalNotFound');
+      return;
+    }
+
+    const weightForStyle = (style) => {
+      const value = style.toLowerCase();
+
+      if (value.includes('thin')) { return '100'; }
+      if (value.includes('extralight') || value.includes('ultralight')) { return '200'; }
+      if (value.includes('light')) { return '300'; }
+      if (value.includes('semibold') || value.includes('demibold')) { return '600'; }
+      if (value.includes('extrabold') || value.includes('ultrabold')) { return '800'; }
+      if (value.includes('black') || value.includes('heavy')) { return '900'; }
+      if (value.includes('bold')) { return '700'; }
+      if (value.includes('medium')) { return '500'; }
+
+      return '400';
+    };
+
+    const faces = await Promise.all(matchingFonts.map(async (font) => ({
+      data: await font.blob(),
+      weight: weightForStyle(font.style),
+      style: /italic|oblique/i.test(font.style) ? 'italic' : 'normal'
+    })));
+
+    await theme.font.installLocalFaces(slot, requestedFamily, faces);
+    try {
+      await theme.font.storage('put', slot, { familyName: requestedFamily, faces: faces });
+    } catch (error) {
+      setStatus('menuContentThemeFontLocalNotCached');
+      return;
+    }
+    setStatus('menuContentThemeFontLocalLoaded');
+  } catch (error) {
+    setStatus(error.name === 'NotAllowedError' ? 'menuContentThemeFontLocalDenied' : 'menuContentThemeFontLocalError');
+  }
 
 };
 
@@ -65,7 +180,7 @@ theme.font.display = {
   load: () => {
 
     const displayFont = trimString(state.get.current().theme.font.display.name);
-    theme.font.localFace('display', displayFont);
+    theme.font.restoreLocal('display', displayFont);
 
     if (isValidString(displayFont)) {
 
@@ -87,7 +202,7 @@ theme.font.display = {
 
     if (isValidString(displayFont)) {
 
-      const localFamily = theme.font.localFace('display', displayFont);
+      const localFamily = theme.font.local.display && theme.font.local.display.toLowerCase() === displayFont.toLowerCase() ? theme.font.localFamilyName('display') : false;
       html.style.setProperty('--theme-font-display-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + displayFont + '", "Fjalla One", sans-serif');
 
     } else {
@@ -111,7 +226,7 @@ theme.font.ui = {
   load: () => {
 
     const uiFont = trimString(state.get.current().theme.font.ui.name);
-    theme.font.localFace('ui', uiFont);
+    theme.font.restoreLocal('ui', uiFont);
 
     if (isValidString(uiFont)) {
 
@@ -133,7 +248,7 @@ theme.font.ui = {
 
     if (isValidString(uiFont)) {
 
-      const localFamily = theme.font.localFace('ui', uiFont);
+      const localFamily = theme.font.local.ui && theme.font.local.ui.toLowerCase() === uiFont.toLowerCase() ? theme.font.localFamilyName('ui') : false;
       html.style.setProperty('--theme-font-ui-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + uiFont + '", "Open Sans", sans-serif');
 
     } else {

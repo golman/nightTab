@@ -460,8 +460,40 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontDisplayNameHelperPara2": {
-    "message": "Enter the Google Fonts name or the exact name of an installed font, including capital letters and spaces, e.g. \"Fredoka One\" or \"JetBrainsMono Nerd Font\".",
+    "message": "Enter a Google Fonts name, or enter the exact installed font family and click \"Load installed font\". The first time, allow access in the browser prompt. For example, try \"Fredoka One\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for display font name."
+  },
+  "menuContentThemeFontLoadLocalButton": {
+    "message": "Load installed font",
+    "description": "Button to load a locally installed font."
+  },
+  "menuContentThemeFontLocalUnsupported": {
+    "message": "This browser does not support loading installed fonts.",
+    "description": "Status when the browser lacks Local Font Access API support."
+  },
+  "menuContentThemeFontLocalEnterName": {
+    "message": "Enter an installed font name first.",
+    "description": "Status when no local font name was entered."
+  },
+  "menuContentThemeFontLocalNotFound": {
+    "message": "No installed font matches that name.",
+    "description": "Status when the entered local font was not found."
+  },
+  "menuContentThemeFontLocalLoaded": {
+    "message": "Installed font loaded and saved for this site on this device.",
+    "description": "Status when the local font was loaded successfully."
+  },
+  "menuContentThemeFontLocalNotCached": {
+    "message": "Font loaded for this session, but could not be saved for the next visit.",
+    "description": "Status when local font data was loaded but not cached."
+  },
+  "menuContentThemeFontLocalDenied": {
+    "message": "Font access was denied. Allow local font access in the browser prompt or site settings.",
+    "description": "Status when the user denies access to local fonts."
+  },
+  "menuContentThemeFontLocalError": {
+    "message": "The installed font could not be loaded.",
+    "description": "Status when loading local font data fails."
   },
   "menuContentThemeFontDisplayNameHelperPara3": {
     "message": "Clear the field to use the default font \"Fjalla One\".",
@@ -520,7 +552,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontUiNameHelperPara2": {
-    "message": "Enter the Google Fonts name or the exact name of an installed font, including capital letters and spaces, e.g. \"Roboto\" or \"JetBrainsMono Nerd Font\".",
+    "message": "Enter a Google Fonts name, or enter the exact installed font family and click \"Load installed font\". The first time, allow access in the browser prompt. For example, try \"Roboto\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara3": {
