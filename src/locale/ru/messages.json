@@ -444,11 +444,11 @@
     "description": "Input for display font name."
   },
   "menuContentThemeFontDisplayNamePlaceholder": {
-    "message": "Название шрифта Google",
+    "message": "Название шрифта Google или локального шрифта",
     "description": "Placeholder for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara1": {
-    "message": "Используйте шрифт Google, чтобы настроить часы, дату, имена групп и буквы закладок.",
+    "message": "Используйте шрифт Google или установленный на этом устройстве, чтобы настроить часы, дату, имена групп и буквы закладок.",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperLink": {
@@ -456,7 +456,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontDisplayNameHelperPara2": {
-    "message": "Добавьте название шрифта, как оно отображается в Google Fonts, включая заглавные буквы и пробелы, например: введите «Fredoka One» или «Kanit».",
+    "message": "Введите название шрифта из Google Fonts или точное имя установленного шрифта, включая заглавные буквы и пробелы, например «Fredoka One» или «JetBrainsMono Nerd Font».",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara3": {
@@ -496,11 +496,11 @@
     "description": "Input for UI font name."
   },
   "menuContentThemeFontUiNamePlaceholder": {
-    "message": "Название шрифта Google",
+    "message": "Название шрифта Google или локального шрифта",
     "description": "Placeholder for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara1": {
-    "message": "Используйте шрифт Google для настройки имени закладки, URL-адреса и элементов формы.",
+    "message": "Используйте шрифт Google или установленный на этом устройстве для имени закладки, URL-адреса и элементов формы.",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperLink": {
@@ -508,7 +508,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontUiNameHelperPara2": {
-    "message": "Добавьте название шрифта, как оно отображается в Google Fonts, включая заглавные буквы и пробелы, например: введите «Roboto», «Source Sans Pro» или «Noto Sans».",
+    "message": "Введите название шрифта из Google Fonts или точное имя установленного шрифта, включая заглавные буквы и пробелы, например «Roboto» или «JetBrainsMono Nerd Font».",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara3": {

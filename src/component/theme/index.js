@@ -24,6 +24,34 @@ import './index.css';
 
 const theme = {};
 
+// Give locally installed fonts an explicit @font-face source. This helps
+// browsers resolve names such as "JetBrainsMono Nerd Font" on regular web
+// pages, where relying only on a bare font-family name can behave differently
+// from an extension page.
+theme.font.localFace = (slot, familyName) => {
+
+  const styleId = 'nighttab-local-font-' + slot;
+  let style = document.getElementById(styleId);
+
+  if (!style) {
+    style = document.createElement('style');
+    style.id = styleId;
+    document.head.appendChild(style);
+  }
+
+  if (!isValidString(familyName)) {
+    style.textContent = '';
+    return false;
+  }
+
+  const escapedFamilyName = familyName.replace(/[\\"\n\r]/g, (character) => '\\' + character);
+  const localFamily = 'nightTabLocal' + (slot === 'display' ? 'Display' : 'Ui');
+  style.textContent = '@font-face { font-family: "' + localFamily + '"; src: local("' + escapedFamilyName + '"); }';
+
+  return localFamily;
+
+};
+
 theme.font = {};
 
 theme.font.display = {
@@ -38,6 +66,7 @@ theme.font.display = {
   load: () => {
 
     const displayFont = trimString(state.get.current().theme.font.display.name);
+    theme.font.localFace('display', displayFont);
 
     if (isValidString(displayFont)) {
 
@@ -55,9 +84,12 @@ theme.font.display = {
 
     const html = document.querySelector('html');
 
-    if (isValidString(trimString(state.get.current().theme.font.display.name))) {
+    const displayFont = trimString(state.get.current().theme.font.display.name);
 
-      html.style.setProperty('--theme-font-display-name', '"' + trimString(state.get.current().theme.font.display.name) + '", "Fjalla One", sans-serif');
+    if (isValidString(displayFont)) {
+
+      const localFamily = theme.font.localFace('display', displayFont);
+      html.style.setProperty('--theme-font-display-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + displayFont + '", "Fjalla One", sans-serif');
 
     } else {
 
@@ -80,6 +112,7 @@ theme.font.ui = {
   load: () => {
 
     const uiFont = trimString(state.get.current().theme.font.ui.name);
+    theme.font.localFace('ui', uiFont);
 
     if (isValidString(uiFont)) {
 
@@ -97,9 +130,12 @@ theme.font.ui = {
 
     const html = document.querySelector('html');
 
-    if (isValidString(trimString(state.get.current().theme.font.ui.name))) {
+    const uiFont = trimString(state.get.current().theme.font.ui.name);
 
-      html.style.setProperty('--theme-font-ui-name', '"' + trimString(state.get.current().theme.font.ui.name) + '", "Open Sans", sans-serif');
+    if (isValidString(uiFont)) {
+
+      const localFamily = theme.font.localFace('ui', uiFont);
+      html.style.setProperty('--theme-font-ui-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + uiFont + '", "Open Sans", sans-serif');
 
     } else {
 

@@ -448,11 +448,11 @@
     "description": "Input for display font name."
   },
   "menuContentThemeFontDisplayNamePlaceholder": {
-    "message": "Google font name",
+    "message": "Google or installed font name",
     "description": "Placeholder for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara1": {
-    "message": "Use a Google Font to customise the Clock, Date, Group names and Bookmark Letters.",
+    "message": "Use a Google Font or a font installed on this device to customise the Clock, Date, Group names and Bookmark Letters.",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperLink": {
@@ -460,7 +460,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontDisplayNameHelperPara2": {
-    "message": "Add a font name as it appears on Google Fonts, including capital letters and spaces, e.g.: enter \"Fredoka One\" or \"Kanit\".",
+    "message": "Enter the Google Fonts name or the exact name of an installed font, including capital letters and spaces, e.g. \"Fredoka One\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara3": {
@@ -508,11 +508,11 @@
     "description": "Input for UI font name."
   },
   "menuContentThemeFontUiNamePlaceholder": {
-    "message": "Google font name",
+    "message": "Google or installed font name",
     "description": "Placeholder for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara1": {
-    "message": "Use a Google Font to customise the Bookmark name, URL and form elements.",
+    "message": "Use a Google Font or a font installed on this device to customise the Bookmark name, URL and form elements.",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperLink": {
@@ -520,7 +520,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontUiNameHelperPara2": {
-    "message": "Add a font name as it appears on Google Fonts, including capital letters and spaces, e.g.: enter \"Roboto\", \"Source Sans Pro\" or \"Noto Sans\".",
+    "message": "Enter the Google Fonts name or the exact name of an installed font, including capital letters and spaces, e.g. \"Roboto\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara3": {
