@@ -68,7 +68,10 @@ theme.font.installLocalFaces = async (slot, familyName, faces) => {
   theme.font.localFaces[slot] = [];
 
   for (const face of faces) {
-    const fontFace = new FontFace(localFamily, face.data, {
+    // FontData.blob() returns a Blob, while FontFace requires an ArrayBuffer
+    // or TypedArray as its binary source.
+    const fontData = await face.data.arrayBuffer();
+    const fontFace = new FontFace(localFamily, fontData, {
       weight: face.weight,
       style: face.style
     });
