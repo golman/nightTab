@@ -7,6 +7,7 @@ import { header } from '../header';
 import { bookmark } from '../bookmark';
 import { groupAndBookmark } from '../groupAndBookmark';
 import { themeSetting } from '../menuContent/themeSetting';
+import { themePreset } from '../themePreset';
 
 import { Button } from '../button';
 
@@ -19,9 +20,525 @@ import { applyCSSState } from '../../utility/applyCSSState';
 
 import './index.css';
 
+// Tiles of preset families from the menu that is currently built, so their
+// previews can follow the active light or dark style.
+const presetFamilyTiles = new Map();
+
+export const currentStyle = () => {
+  if (state.get.current().theme.style === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  return state.get.current().theme.style;
+};
+
+// The theme menu is built on demand, so its controls exist only after the
+// menu has been opened at least once.
+const menuControlsReady = () => typeof themeSetting.control.style.update === 'function';
+
+const findVariant = (family, style) => {
+  const variants = family.variants[style] || [];
+  const selectedId = state.get.current().theme.presetVariants?.[family.id]?.[style];
+
+  return variants.find(variant => variant.id === selectedId)
+    || variants.find(variant => variant.id === family.defaults?.[style])
+    || variants[0];
+};
+
+// The accent for a family variant: the one chosen in the menu, or the
+// palette's default. False when the family has no accent palette.
+const variantAccent = (family, style, variant) => {
+  if (!family.accents || !variant) return false;
+
+  const palette = family.accents.colors[style]?.[variant.id];
+  const accentId = state.get.current().theme.presetAccents?.[family.id];
+
+  return palette?.[accentId] || palette?.[family.accents.default[style]] || false;
+};
+
+// The variant's theme data with the chosen accent applied.
+const variantData = (family, style, variant) => {
+  const accent = variantAccent(family, style, variant);
+
+  return accent ? { ...variant.data, accent } : variant.data;
+};
+
+const activeFamily = () => {
+  const familyId = state.get.current().theme.presetFamily;
+
+  return familyId ? themePreset.getCommunity().find(item => item.id === familyId) : undefined;
+};
+
+// Write a preset into the theme state. A mode switch only replaces the
+// colours of a family variant and keeps the rest of the user's theme.
+const setPresetState = (presetData, { family = false, variant = false, style = false, modeSwitch = false } = {}) => {
+
+  const newPresetData = JSON.parse(JSON.stringify(presetData));
+
+  if (family) {
+    state.get.current().theme.presetFamily = family.id;
+    state.get.current().theme.presetVariants = state.get.current().theme.presetVariants || {};
+    state.get.current().theme.presetVariants[family.id] = state.get.current().theme.presetVariants[family.id] || {};
+    state.get.current().theme.presetVariants[family.id][style] = variant.id;
+    state.get.current().theme.presetAppliedStyle = style;
+  } else {
+    state.get.current().theme.presetFamily = false;
+    state.get.current().theme.presetAppliedStyle = false;
+  }
+
+  state.get.current().theme.color.range.primary.h = newPresetData.color.range.primary.h;
+
+  state.get.current().theme.color.range.primary.s = newPresetData.color.range.primary.s;
+
+  state.get.current().theme.color.contrast = newPresetData.color.contrast;
+
+  state.get.current().theme.accent.hsl = newPresetData.accent.hsl;
+
+  state.get.current().theme.accent.rgb = newPresetData.accent.rgb;
+
+  if (modeSwitch) {
+    state.get.current().theme.background.color = newPresetData.background.color;
+    state.get.current().theme.background.gradient = newPresetData.background.gradient;
+    return;
+  }
+
+  state.get.current().theme.font = newPresetData.font;
+
+  state.get.current().theme.font.display.featureSettings = newPresetData.font.display.featureSettings || '';
+
+  state.get.current().theme.font.ui.featureSettings = newPresetData.font.ui.featureSettings || '';
+
+  state.get.current().theme.background = newPresetData.background;
+
+  state.get.current().theme.radius = newPresetData.radius;
+
+  state.get.current().theme.shadow = newPresetData.shadow;
+
+  if (!family) state.get.current().theme.style = newPresetData.style;
+
+  state.get.current().theme.shade = newPresetData.shade;
+
+  state.get.current().theme.opacity = newPresetData.opacity;
+
+  state.get.current().theme.layout = newPresetData.layout;
+
+  state.get.current().theme.header = newPresetData.header;
+
+  state.get.current().theme.bookmark = newPresetData.bookmark;
+
+  state.get.current().theme.group = newPresetData.group;
+
+  state.get.current().theme.toolbar = newPresetData.toolbar;
+
+};
+
+// Render the theme state on the page, refresh the menu controls when the menu
+// is built, and save.
+const renderPreset = (presetThemeData) => {
+
+  theme.color.render();
+
+  theme.font.display.load();
+
+  theme.font.ui.load();
+
+  theme.font.featureSettings.render('display');
+
+  theme.font.featureSettings.render('ui');
+
+  theme.background.image.render();
+
+  theme.background.video.clear();
+
+  theme.background.video.render();
+
+  if (menuControlsReady()) {
+
+    themeSetting.control.style.update();
+
+    themeSetting.control.color.range.primary.h.update();
+
+    themeSetting.control.color.range.primary.s.update();
+
+    themeSetting.control.color.contrast.update();
+
+    themeSetting.control.accent.color.update();
+
+    themeSetting.control.font.display.name.update();
+
+    themeSetting.control.font.display.weight.update();
+
+    themeSetting.control.font.display.style.update();
+
+    themeSetting.control.font.display.featureSettings.update();
+
+    themeSetting.control.font.ui.name.update();
+
+    themeSetting.control.font.ui.weight.update();
+
+    themeSetting.control.font.ui.style.update();
+
+    themeSetting.control.font.ui.featureSettings.update();
+
+    themeSetting.control.radius.update();
+
+    themeSetting.control.shadow.update();
+
+    themeSetting.control.shade.opacity.update();
+
+    themeSetting.control.shade.blur.update();
+
+    themeSetting.control.opacity.general.update();
+
+    themeSetting.control.layout.color.by.update();
+
+    themeSetting.control.layout.color.color.update();
+
+    themeSetting.control.layout.color.blur.update();
+
+    themeSetting.control.layout.color.opacity.update();
+
+    themeSetting.control.layout.color.collapse.update();
+
+    themeSetting.control.layout.divider.size.update();
+
+    themeSetting.control.header.color.by.update();
+
+    themeSetting.control.header.color.color.update();
+
+    themeSetting.control.header.color.opacity.update();
+
+    themeSetting.control.header.color.collapse.update();
+
+    themeSetting.control.bookmark.color.by.update();
+
+    themeSetting.control.bookmark.color.color.update();
+
+    themeSetting.control.bookmark.color.opacity.update();
+
+    themeSetting.control.bookmark.color.collapse.update();
+
+    themeSetting.control.bookmark.item.border.update();
+
+    themeSetting.control.background.type.update();
+
+    themeSetting.control.background.typeCollapse.update();
+
+    themeSetting.control.background.color.update();
+
+    themeSetting.control.background.gradient.angle.update();
+
+    themeSetting.control.background.gradient.start.update();
+
+    themeSetting.control.background.gradient.end.update();
+
+    themeSetting.control.background.image.url.update();
+
+    themeSetting.control.background.image.blur.update();
+
+    themeSetting.control.background.image.grayscale.update();
+
+    themeSetting.control.background.image.scale.update();
+
+    themeSetting.control.background.image.accent.update();
+
+    themeSetting.control.background.image.opacity.update();
+
+    themeSetting.control.background.image.vignette.opacity.update();
+
+    themeSetting.control.background.image.vignette.range.update();
+
+    themeSetting.control.background.video.url.update();
+
+    themeSetting.control.background.video.blur.update();
+
+    themeSetting.control.background.video.grayscale.update();
+
+    themeSetting.control.background.video.scale.update();
+
+    themeSetting.control.background.video.accent.update();
+
+    themeSetting.control.background.video.opacity.update();
+
+    themeSetting.control.background.video.vignette.opacity.update();
+
+    themeSetting.control.background.video.vignette.range.update();
+
+    themeSetting.control.opacity.general.update();
+
+    themeSetting.control.opacity.toolbar.update();
+
+    themeSetting.control.opacity.bookmark.update();
+
+    themeSetting.control.opacity.search.update();
+
+    themeSetting.control.opacity.group.toolbar.update();
+
+    themeSetting.disable();
+
+  }
+
+  applyCSSVar([
+    'theme.accent.rgb.r',
+    'theme.accent.rgb.g',
+    'theme.accent.rgb.b',
+    'theme.accent.hsl.h',
+    'theme.accent.hsl.s',
+    'theme.accent.hsl.l',
+    'theme.font.display.weight',
+    'theme.font.display.style',
+    'theme.font.ui.weight',
+    'theme.font.ui.style',
+    'theme.opacity.general',
+    'theme.background.color.rgb.r',
+    'theme.background.color.rgb.g',
+    'theme.background.color.rgb.b',
+    'theme.background.color.hsl.h',
+    'theme.background.color.hsl.s',
+    'theme.background.color.hsl.l',
+    'theme.background.image.blur',
+    'theme.background.image.grayscale',
+    'theme.background.image.scale',
+    'theme.background.image.accent',
+    'theme.background.image.opacity',
+    'theme.background.image.vignette.opacity',
+    'theme.background.image.vignette.start',
+    'theme.background.image.vignette.end',
+    'theme.background.video.blur',
+    'theme.background.video.grayscale',
+    'theme.background.video.scale',
+    'theme.background.video.accent',
+    'theme.background.video.opacity',
+    'theme.background.video.vignette.opacity',
+    'theme.background.video.vignette.start',
+    'theme.background.video.vignette.end',
+    'theme.background.gradient.angle',
+    'theme.background.gradient.start.rgb.r',
+    'theme.background.gradient.start.rgb.g',
+    'theme.background.gradient.start.rgb.b',
+    'theme.background.gradient.start.hsl.h',
+    'theme.background.gradient.start.hsl.s',
+    'theme.background.gradient.start.hsl.l',
+    'theme.background.gradient.end.rgb.r',
+    'theme.background.gradient.end.rgb.g',
+    'theme.background.gradient.end.rgb.b',
+    'theme.background.gradient.end.hsl.h',
+    'theme.background.gradient.end.hsl.s',
+    'theme.background.gradient.end.hsl.l',
+    'theme.radius',
+    'theme.shadow',
+    'theme.shade.opacity',
+    'theme.shade.blur',
+    'theme.layout.color.rgb.r',
+    'theme.layout.color.rgb.g',
+    'theme.layout.color.rgb.b',
+    'theme.layout.color.hsl.h',
+    'theme.layout.color.hsl.s',
+    'theme.layout.color.hsl.l',
+    'theme.layout.color.opacity',
+    'theme.layout.color.blur',
+    'theme.layout.divider.size',
+    'theme.header.color.rgb.r',
+    'theme.header.color.rgb.g',
+    'theme.header.color.rgb.b',
+    'theme.header.color.hsl.h',
+    'theme.header.color.hsl.s',
+    'theme.header.color.hsl.l',
+    'theme.header.color.opacity',
+    'theme.header.search.opacity',
+    'theme.bookmark.color.rgb.r',
+    'theme.bookmark.color.rgb.g',
+    'theme.bookmark.color.rgb.b',
+    'theme.bookmark.color.hsl.h',
+    'theme.bookmark.color.hsl.s',
+    'theme.bookmark.color.hsl.l',
+    'theme.bookmark.color.opacity',
+    'theme.bookmark.item.opacity',
+    'theme.toolbar.opacity',
+    'theme.group.toolbar.opacity'
+  ]);
+
+  applyCSSClass([
+    'theme.style',
+    'theme.background.type',
+    'theme.layout.color.by',
+    'theme.header.color.by',
+    'theme.bookmark.color.by'
+  ]);
+
+  applyCSSState([
+    'theme.layout.divider.size'
+  ]);
+
+  layout.area.render();
+
+  bookmark.item.mod.applyVar('border', state.get.current().theme.bookmark.item.border);
+
+  bookmark.item.mod.applyVar('color.opacity', state.get.current().theme.bookmark.item.opacity);
+
+  groupAndBookmark.render();
+
+  toolbar.current.update.accent();
+
+  toolbar.current.update.style();
+
+  header.element.search.update.style();
+
+  if (menuControlsReady()) {
+    themeSetting.control.preset.updateVariantOptions?.(presetThemeData);
+  }
+
+  data.save();
+
+};
+
+const applyPreset = (presetThemeData) => {
+
+  if (!presetThemeData.variants) {
+    setPresetState(presetThemeData);
+    renderPreset(presetThemeData);
+    return;
+  }
+
+  const style = currentStyle();
+  const variant = findVariant(presetThemeData, style);
+
+  setPresetState(variantData(presetThemeData, style, variant), { family: presetThemeData, variant, style });
+  renderPreset(presetThemeData);
+
+};
+
+// Whether the colours differ from the variant that was applied, i.e. the user
+// changed them by hand. A random or cycling accent is not a manual change.
+const colorsEdited = (family) => {
+
+  const appliedStyle = state.get.current().theme.presetAppliedStyle;
+  const applied = appliedStyle ? findVariant(family, appliedStyle) : false;
+
+  if (!applied) return false;
+
+  const current = state.get.current().theme;
+  const preset = variantData(family, appliedStyle, applied);
+  const rgb = (color) => [color.r, color.g, color.b].join();
+
+  const pairs = [
+    [current.color.range.primary.h, preset.color.range.primary.h],
+    [current.color.range.primary.s, preset.color.range.primary.s],
+    [current.color.contrast.start, preset.color.contrast.start],
+    [current.color.contrast.end, preset.color.contrast.end],
+    [rgb(current.background.color.rgb), rgb(preset.background.color.rgb)],
+    [current.background.gradient.angle, preset.background.gradient.angle],
+    [rgb(current.background.gradient.start.rgb), rgb(preset.background.gradient.start.rgb)],
+    [rgb(current.background.gradient.end.rgb), rgb(preset.background.gradient.end.rgb)]
+  ];
+
+  if (!current.accent.random.active && !current.accent.cycle.active) {
+    pairs.push([rgb(current.accent.rgb), rgb(preset.accent.rgb)]);
+  }
+
+  return pairs.some(([a, b]) => String(a) !== String(b));
+
+};
+
+// Bring the theme in line with the current light or dark style: switch to the
+// family's variant for it, or, if the colours were changed by hand, keep them
+// and detach the theme from the family. Returns what happened, if anything.
+const followStyle = () => {
+
+  const family = activeFamily();
+  const style = currentStyle();
+
+  if (!family || state.get.current().theme.presetAppliedStyle === style) return false;
+
+  if (colorsEdited(family)) {
+    state.get.current().theme.presetFamily = false;
+    state.get.current().theme.presetAppliedStyle = false;
+    return 'detached';
+  }
+
+  const variant = findVariant(family, style);
+
+  if (!variant) return false;
+
+  setPresetState(variantData(family, style, variant), { family, variant, style, modeSwitch: true });
+
+  return 'switched';
+
+};
+
+// Called while the app starts, before anything renders, so it only updates
+// the state.
+export const syncPresetVariantState = () => { followStyle(); };
+
+// A variant chosen in the menu. The variant for the current style is applied
+// right away; the one for the other style is used once the style changes.
+export const setPresetVariant = (style, variantId) => {
+
+  const family = activeFamily();
+
+  if (!family) return;
+
+  const variants = state.get.current().theme.presetVariants;
+
+  variants[family.id] = variants[family.id] || {};
+  variants[family.id][style] = variantId;
+
+  if (style !== currentStyle()) {
+    data.save();
+    return;
+  }
+
+  const variant = findVariant(family, style);
+
+  setPresetState(variantData(family, style, variant), { family, variant, style, modeSwitch: true });
+  renderPreset(family);
+
+  presetFamilyTiles.forEach((tile) => tile.refreshPreview());
+
+};
+
+// An accent chosen in the menu. It is kept for the family and applied to
+// whichever variant is in use.
+export const setPresetAccent = (accentId) => {
+
+  const family = activeFamily();
+
+  if (!family) return;
+
+  state.get.current().theme.presetAccents[family.id] = accentId;
+
+  const style = currentStyle();
+  const variant = findVariant(family, style);
+
+  setPresetState(variantData(family, style, variant), { family, variant, style, modeSwitch: true });
+  renderPreset(family);
+
+  presetFamilyTiles.get(family.id)?.refreshPreview();
+
+};
+
+window.addEventListener('nighttab-style-change', () => {
+
+  const result = followStyle();
+
+  if (result === 'switched') {
+    renderPreset(activeFamily());
+  } else {
+    if (result === 'detached') data.save();
+
+    if (menuControlsReady()) themeSetting.control.preset.updateVariantOptions?.(activeFamily());
+  }
+
+  presetFamilyTiles.forEach((tile) => tile.refreshPreview());
+
+});
+
 export const PresetThemeTile = function ({
   presetThemeData = false
 } = {}) {
+
+  const isPresetFamily = Boolean(presetThemeData.variants);
+  const previewPresetData = () => isPresetFamily ? variantData(presetThemeData, currentStyle(), findVariant(presetThemeData, currentStyle())) : presetThemeData;
 
   this.element = {
     tile: node('div|class:theme-preset-tile'),
@@ -34,283 +551,7 @@ export const PresetThemeTile = function ({
       classList: ['theme-preset-button'],
       style: ['ring'],
       block: true,
-      func: () => {
-
-        const newPresetData = JSON.parse(JSON.stringify(presetThemeData));
-
-        state.get.current().theme.color.range.primary.h = newPresetData.color.range.primary.h;
-
-        state.get.current().theme.color.range.primary.s = newPresetData.color.range.primary.s;
-
-        state.get.current().theme.color.contrast = newPresetData.color.contrast;
-
-        state.get.current().theme.accent.hsl = newPresetData.accent.hsl;
-
-        state.get.current().theme.accent.rgb = newPresetData.accent.rgb;
-
-        state.get.current().theme.font = newPresetData.font;
-
-        state.get.current().theme.background = newPresetData.background;
-
-        state.get.current().theme.radius = newPresetData.radius;
-
-        state.get.current().theme.shadow = newPresetData.shadow;
-
-        state.get.current().theme.style = newPresetData.style;
-
-        state.get.current().theme.shade = newPresetData.shade;
-
-        state.get.current().theme.opacity = newPresetData.opacity;
-
-        state.get.current().theme.layout = newPresetData.layout;
-
-        state.get.current().theme.header = newPresetData.header;
-
-        state.get.current().theme.bookmark = newPresetData.bookmark;
-
-        state.get.current().theme.group = newPresetData.group;
-
-        state.get.current().theme.toolbar = newPresetData.toolbar;
-
-        theme.color.render();
-
-        theme.font.display.load();
-
-        theme.font.ui.load();
-
-        theme.background.image.render();
-
-        theme.background.video.clear();
-
-        theme.background.video.render();
-
-        themeSetting.control.style.update();
-
-        themeSetting.control.color.range.primary.h.update();
-
-        themeSetting.control.color.range.primary.s.update();
-
-        themeSetting.control.color.contrast.update();
-
-        themeSetting.control.accent.color.update();
-
-        themeSetting.control.font.display.name.update();
-
-        themeSetting.control.font.display.weight.update();
-
-        themeSetting.control.font.display.style.update();
-
-        themeSetting.control.font.ui.name.update();
-
-        themeSetting.control.font.ui.weight.update();
-
-        themeSetting.control.font.ui.style.update();
-
-        themeSetting.control.radius.update();
-
-        themeSetting.control.shadow.update();
-
-        themeSetting.control.shade.opacity.update();
-
-        themeSetting.control.shade.blur.update();
-
-        themeSetting.control.opacity.general.update();
-
-        themeSetting.control.layout.color.by.update();
-
-        themeSetting.control.layout.color.color.update();
-
-        themeSetting.control.layout.color.blur.update();
-
-        themeSetting.control.layout.color.opacity.update();
-
-        themeSetting.control.layout.color.collapse.update();
-
-        themeSetting.control.layout.divider.size.update();
-
-        themeSetting.control.header.color.by.update();
-
-        themeSetting.control.header.color.color.update();
-
-        themeSetting.control.header.color.opacity.update();
-
-        themeSetting.control.header.color.collapse.update();
-
-        themeSetting.control.bookmark.color.by.update();
-
-        themeSetting.control.bookmark.color.color.update();
-
-        themeSetting.control.bookmark.color.opacity.update();
-
-        themeSetting.control.bookmark.color.collapse.update();
-
-        themeSetting.control.bookmark.item.border.update();
-
-        themeSetting.control.background.type.update();
-
-        themeSetting.control.background.typeCollapse.update();
-
-        themeSetting.control.background.color.update();
-
-        themeSetting.control.background.gradient.angle.update();
-
-        themeSetting.control.background.gradient.start.update();
-
-        themeSetting.control.background.gradient.end.update();
-
-        themeSetting.control.background.image.url.update();
-
-        themeSetting.control.background.image.blur.update();
-
-        themeSetting.control.background.image.grayscale.update();
-
-        themeSetting.control.background.image.scale.update();
-
-        themeSetting.control.background.image.accent.update();
-
-        themeSetting.control.background.image.opacity.update();
-
-        themeSetting.control.background.image.vignette.opacity.update();
-
-        themeSetting.control.background.image.vignette.range.update();
-
-        themeSetting.control.background.video.url.update();
-
-        themeSetting.control.background.video.blur.update();
-
-        themeSetting.control.background.video.grayscale.update();
-
-        themeSetting.control.background.video.scale.update();
-
-        themeSetting.control.background.video.accent.update();
-
-        themeSetting.control.background.video.opacity.update();
-
-        themeSetting.control.background.video.vignette.opacity.update();
-
-        themeSetting.control.background.video.vignette.range.update();
-
-        themeSetting.control.opacity.general.update();
-
-        themeSetting.control.opacity.toolbar.update();
-
-        themeSetting.control.opacity.bookmark.update();
-
-        themeSetting.control.opacity.search.update();
-
-        themeSetting.control.opacity.group.toolbar.update();
-
-        themeSetting.disable();
-
-        applyCSSVar([
-          'theme.accent.rgb.r',
-          'theme.accent.rgb.g',
-          'theme.accent.rgb.b',
-          'theme.accent.hsl.h',
-          'theme.accent.hsl.s',
-          'theme.accent.hsl.l',
-          'theme.font.display.weight',
-          'theme.font.display.style',
-          'theme.font.ui.weight',
-          'theme.font.ui.style',
-          'theme.opacity.general',
-          'theme.background.color.rgb.r',
-          'theme.background.color.rgb.g',
-          'theme.background.color.rgb.b',
-          'theme.background.color.hsl.h',
-          'theme.background.color.hsl.s',
-          'theme.background.color.hsl.l',
-          'theme.background.image.blur',
-          'theme.background.image.grayscale',
-          'theme.background.image.scale',
-          'theme.background.image.accent',
-          'theme.background.image.opacity',
-          'theme.background.image.vignette.opacity',
-          'theme.background.image.vignette.start',
-          'theme.background.image.vignette.end',
-          'theme.background.video.blur',
-          'theme.background.video.grayscale',
-          'theme.background.video.scale',
-          'theme.background.video.accent',
-          'theme.background.video.opacity',
-          'theme.background.video.vignette.opacity',
-          'theme.background.video.vignette.start',
-          'theme.background.video.vignette.end',
-          'theme.background.gradient.angle',
-          'theme.background.gradient.start.rgb.r',
-          'theme.background.gradient.start.rgb.g',
-          'theme.background.gradient.start.rgb.b',
-          'theme.background.gradient.start.hsl.h',
-          'theme.background.gradient.start.hsl.s',
-          'theme.background.gradient.start.hsl.l',
-          'theme.background.gradient.end.rgb.r',
-          'theme.background.gradient.end.rgb.g',
-          'theme.background.gradient.end.rgb.b',
-          'theme.background.gradient.end.hsl.h',
-          'theme.background.gradient.end.hsl.s',
-          'theme.background.gradient.end.hsl.l',
-          'theme.radius',
-          'theme.shadow',
-          'theme.shade.opacity',
-          'theme.shade.blur',
-          'theme.layout.color.rgb.r',
-          'theme.layout.color.rgb.g',
-          'theme.layout.color.rgb.b',
-          'theme.layout.color.hsl.h',
-          'theme.layout.color.hsl.s',
-          'theme.layout.color.hsl.l',
-          'theme.layout.color.opacity',
-          'theme.layout.color.blur',
-          'theme.layout.divider.size',
-          'theme.header.color.rgb.r',
-          'theme.header.color.rgb.g',
-          'theme.header.color.rgb.b',
-          'theme.header.color.hsl.h',
-          'theme.header.color.hsl.s',
-          'theme.header.color.hsl.l',
-          'theme.header.color.opacity',
-          'theme.header.search.opacity',
-          'theme.bookmark.color.rgb.r',
-          'theme.bookmark.color.rgb.g',
-          'theme.bookmark.color.rgb.b',
-          'theme.bookmark.color.hsl.h',
-          'theme.bookmark.color.hsl.s',
-          'theme.bookmark.color.hsl.l',
-          'theme.bookmark.color.opacity',
-          'theme.bookmark.item.opacity',
-          'theme.toolbar.opacity',
-          'theme.group.toolbar.opacity'
-        ]);
-
-        applyCSSClass([
-          'theme.style',
-          'theme.background.type',
-          'theme.layout.color.by',
-          'theme.header.color.by',
-          'theme.bookmark.color.by'
-        ]);
-
-        applyCSSState([
-          'theme.layout.divider.size'
-        ]);
-
-        layout.area.render();
-
-        bookmark.item.mod.applyVar('border', state.get.current().theme.bookmark.item.border);
-
-        bookmark.item.mod.applyVar('color.opacity', state.get.current().theme.bookmark.item.opacity);
-
-        groupAndBookmark.render();
-
-        toolbar.current.update.accent();
-
-        toolbar.current.update.style();
-
-        header.element.search.update.style();
-
-        data.save();
-
-      }
+      func: () => { applyPreset(presetThemeData); }
     })
   };
 
@@ -318,27 +559,27 @@ export const PresetThemeTile = function ({
 
     const shadeSteps = 4;
 
-    let hsl = presetThemeData.color.range.primary;
+    const hsl = previewPresetData().color.range.primary;
 
-    hsl.l = Math.round(presetThemeData.color.contrast.start + ((presetThemeData.color.contrast.end - presetThemeData.color.contrast.start) / 2));
+    hsl.l = Math.round(previewPresetData().color.contrast.start + ((previewPresetData().color.contrast.end - previewPresetData().color.contrast.start) / 2));
 
-    let shadeStep = Math.round((presetThemeData.color.contrast.end - presetThemeData.color.contrast.start) / 10);
+    const shadeStep = Math.round((previewPresetData().color.contrast.end - previewPresetData().color.contrast.start) / 10);
 
     for (let i = 1; i <= shadeSteps; i++) {
 
-      let darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
+      const darken = () => { hsl.l = Math.round(hsl.l - shadeStep); };
 
-      let lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
+      const lighten = () => { hsl.l = Math.round(hsl.l + shadeStep); };
 
-      if (presetThemeData.style == 'dark') {
+      if (previewPresetData().style == 'dark') {
 
         darken();
 
-      } else if (presetThemeData.style == 'light') {
+      } else if (previewPresetData().style == 'light') {
 
         lighten();
 
-      } else if (presetThemeData.style == 'system') {
+      } else if (previewPresetData().style == 'system') {
 
         if (window.matchMedia('(prefers-color-scheme:dark)').matches) {
           darken();
@@ -352,7 +593,7 @@ export const PresetThemeTile = function ({
 
       if (hsl.l > 100) { hsl.l = 100; }
 
-      let rgb = convertColor.hsl.rgb(hsl);
+      const rgb = convertColor.hsl.rgb(hsl);
 
       this.element.tile.style.setProperty('--theme-preset-background-0' + i + '-rgb-r', rgb.r);
       this.element.tile.style.setProperty('--theme-preset-background-0' + i + '-rgb-g', rgb.g);
@@ -369,9 +610,9 @@ export const PresetThemeTile = function ({
 
     this.element.tile.style.setProperty('--theme-preset-text', '0, 0%, calc(((((var(--theme-preset-background-01-rgb-r) * var(--theme-t-r)) + (var(--theme-preset-background-01-rgb-g) * var(--theme-t-g)) + (var(--theme-preset-background-01-rgb-b) * var(--theme-t-b))) / 255) - var(--theme-t)) * -10000000%)');
 
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-r', presetThemeData.accent.rgb.r);
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-g', presetThemeData.accent.rgb.g);
-    this.element.tile.style.setProperty('--theme-preset-accent-rgb-b', presetThemeData.accent.rgb.b);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-r', previewPresetData().accent.rgb.r);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-g', previewPresetData().accent.rgb.g);
+    this.element.tile.style.setProperty('--theme-preset-accent-rgb-b', previewPresetData().accent.rgb.b);
 
     this.element.tile.style.setProperty('--theme-preset-accent', 'var(--theme-preset-accent-rgb-r), var(--theme-preset-accent-rgb-g), var(--theme-preset-accent-rgb-b)');
 
@@ -409,6 +650,19 @@ export const PresetThemeTile = function ({
 
   };
 
+  this.refreshPreview = () => {
+    this.element.preview.replaceChildren();
+    this.previewTile();
+  };
+
   this.assemble();
+
+  if (isPresetFamily) {
+    presetFamilyTiles.set(presetThemeData.id, this);
+
+    if (state.get.current().theme.presetFamily === presetThemeData.id) {
+      themeSetting.control.preset.updateVariantOptions?.(presetThemeData);
+    }
+  }
 
 };

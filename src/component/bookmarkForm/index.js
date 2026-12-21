@@ -1253,7 +1253,10 @@ export const BookmarkForm = function({
     this.control.bookmark.display.visual.icon.text.update();
 
     if (isValidString(bookmarkData.link.display.visual.icon.prefix) && isValidString(bookmarkData.link.display.visual.icon.name)) {
-      this.control.bookmark.display.visual.icon.preview.update(node('span|class:bookmark-form-icon ' + bookmarkData.link.display.visual.icon.prefix + ' fa-' + bookmarkData.link.display.visual.icon.name));
+      const iconClass = bookmarkData.link.display.visual.icon.prefix === 'si'
+        ? 'si si-' + bookmarkData.link.display.visual.icon.name
+        : bookmarkData.link.display.visual.icon.prefix + ' fa-' + bookmarkData.link.display.visual.icon.name;
+      this.control.bookmark.display.visual.icon.preview.update(node('span|class:bookmark-form-icon ' + iconClass));
     } else {
       this.control.bookmark.display.visual.icon.preview.update();
     }
@@ -1305,8 +1308,12 @@ export const BookmarkForm = function({
 
       if (suggestData.styles.includes('solid')) {
         bookmarkData.link.display.visual.icon.prefix = 'fas';
+      } else if (suggestData.styles.includes('regular')) {
+        bookmarkData.link.display.visual.icon.prefix = 'far';
       } else if (suggestData.styles.includes('brands')) {
         bookmarkData.link.display.visual.icon.prefix = 'fab';
+      } else if (suggestData.styles.includes('simple-icons')) {
+        bookmarkData.link.display.visual.icon.prefix = 'si';
       }
 
       this.preview.update.assemble(bookmarkData);

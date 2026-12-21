@@ -185,7 +185,7 @@ export const Clock = function () {
         separatorCharacter = ':';
       }
 
-      let parts = this.element.clock.querySelectorAll('span');
+      const parts = this.element.clock.querySelectorAll('span');
 
       if (parts.length > 1) {
 
@@ -193,7 +193,7 @@ export const Clock = function () {
 
           if (i > 0 && item != this.element.meridiem) {
 
-            let separator = complexNode({
+            const separator = complexNode({
               tag: 'span',
               text: separatorCharacter,
               attr: [{

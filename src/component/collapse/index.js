@@ -93,7 +93,7 @@ export const Collapse = function ({
 
         if (checkbox.length > 1) {
 
-          let allCheckboxState = [];
+          const allCheckboxState = [];
 
           checkbox.forEach(item => allCheckboxState.push(item.checked()));
 

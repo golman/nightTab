@@ -26,7 +26,7 @@ export const MenuNav = function({
     },
     toggle: (name) => {
 
-      for (let key in this.state.current) {
+      for (const key in this.state.current) {
         this.state.current[key] = false;
       }
 

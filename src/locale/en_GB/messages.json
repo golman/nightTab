@@ -232,8 +232,28 @@
     "description": "Label for the settings menu navigation."
   },
   "menuContentThemePresetHelperPara1": {
-    "message": "Applying a Preset will replace the current Colour, Accent, Font, Style, Radius, Shadow, Shade and Background.",
+    "message": "Applying a Preset will replace the current Colour, Accent, Font, Radius, Shadow, Shade and Background. Community themes keep the current Style; Legacy presets also change it.",
     "description": "Helper text for preset theme."
+  },
+  "menuContentThemePresetCommunity": {
+    "message": "Community themes",
+    "description": "Heading for community theme presets."
+  },
+  "menuContentThemePresetLegacy": {
+    "message": "Legacy",
+    "description": "Heading for legacy theme presets."
+  },
+  "menuContentThemePresetVariantDarkLabel": {
+    "message": "Dark variant",
+    "description": "Select label for the theme family variant used in Dark mode."
+  },
+  "menuContentThemePresetVariantLightLabel": {
+    "message": "Light variant",
+    "description": "Select label for the theme family variant used in Light mode."
+  },
+  "menuContentThemePresetAccentLabel": {
+    "message": "Accent",
+    "description": "Select label for an accent colour from the theme family's palette."
   },
   "menuContentThemeSavedHelperPara1": {
     "message": "Saving a Theme will record the current Colour, Accent, Font, Style, Opacity, Radius, Shadow, Shade and Background.",
@@ -436,11 +456,11 @@
     "description": "Input for display font name."
   },
   "menuContentThemeFontDisplayNamePlaceholder": {
-    "message": "Google font name",
+    "message": "Google or installed font name",
     "description": "Placeholder for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara1": {
-    "message": "Use a Google Font to customise the Clock, Date, Group names and Bookmark Letters.",
+    "message": "Use a Google Font or a font installed on this device to customise the Clock, Date, Group names and Bookmark Letters.",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperLink": {
@@ -448,7 +468,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontDisplayNameHelperPara2": {
-    "message": "Add a font name as it appears on Google Fonts, including capital letters and spaces, e.g.: enter \"Fredoka One\" or \"Kanit\".",
+    "message": "Enter a Google Fonts name, or the exact name of an installed font. The first time, allow the browser to access your fonts. For example, try \"Fredoka One\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for display font name."
   },
   "menuContentThemeFontDisplayNameHelperPara3": {
@@ -483,16 +503,28 @@
     "message": "Italic",
     "description": "Radio for italic display font style."
   },
+  "menuContentThemeFontDisplayFeatureSettingsLabel": {
+    "message": "Font feature settings",
+    "description": "Input for display font OpenType features."
+  },
+  "menuContentThemeFontFeatureSettingsHelper": {
+    "message": "Enter comma-separated four-character OpenType tags, such as 'calt', 'zero', 'cv14', 'ss01'. Single quotes are accepted; an optional value can be a number, on or off, for example: 'zero' 1 or 'liga' off. Features only change glyphs supported by the selected font; they do not change the font itself.",
+    "description": "Helper text for font feature settings."
+  },
+  "menuContentThemeFontFeatureSettingsInvalid": {
+    "message": "Use quoted four-character tags, optionally followed by a number, on or off, for example: 'liga' off, 'ss01'.",
+    "description": "Error shown when font feature settings cannot be parsed."
+  },
   "menuContentThemeFontUiNameLabel": {
     "message": "User interface font",
     "description": "Input for UI font name."
   },
   "menuContentThemeFontUiNamePlaceholder": {
-    "message": "Google font name",
+    "message": "Google or installed font name",
     "description": "Placeholder for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara1": {
-    "message": "Use a Google Font to customise the Bookmark name, URL and form elements.",
+    "message": "Use a Google Font or a font installed on this device to customise the Bookmark name, URL and form elements.",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperLink": {
@@ -500,7 +532,7 @@
     "description": "Link to google fonts."
   },
   "menuContentThemeFontUiNameHelperPara2": {
-    "message": "Add a font name as it appears on Google Fonts, including capital letters and spaces, e.g.: enter \"Roboto\", \"Source Sans Pro\" or \"Noto Sans\".",
+    "message": "Enter a Google Fonts name, or the exact name of an installed font. The first time, allow the browser to access your fonts. For example, try \"Roboto\" or \"JetBrainsMono Nerd Font\".",
     "description": "Helper text for UI font name."
   },
   "menuContentThemeFontUiNameHelperPara3": {
@@ -534,6 +566,10 @@
   "menuContentThemeFontUiStyleItalic": {
     "message": "Italic",
     "description": "Radio for italic UI font style."
+  },
+  "menuContentThemeFontUiFeatureSettingsLabel": {
+    "message": "Font feature settings",
+    "description": "Input for UI font OpenType features."
   },
   "menuContentThemeRadius": {
     "message": "Corner radius",
@@ -2160,7 +2196,7 @@
     "description": "Label for bookmark tile visual icon."
   },
   "bookmarkFormDisplayVisualIconTextPlaceholder": {
-    "message": "FontAwesome Brands or Icons",
+    "message": "Font Awesome or Simple Icons",
     "description": "Placeholder for bookmark tile visual icon."
   },
   "bookmarkFormDisplayVisualIconRemove": {

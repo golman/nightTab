@@ -1,16 +1,21 @@
 import { state } from '../state';
+import { message } from '../message';
 import { APP_NAME } from '../../constant';
 import { toolbar } from '../toolbar';
 import { bookmark } from '../bookmark';
 import { bookmarkDefault } from '../bookmarkDefault';
 import { groupAndBookmark } from '../groupAndBookmark';
 import { themeSetting } from '../menuContent/themeSetting';
+import { syncPresetVariantState } from '../presetThemeTile';
 
 import { Video } from '../video';
 
 import { node } from '../../utility/node';
 import { convertColor } from '../../utility/convertColor';
 import { trimString } from '../../utility/trimString';
+import { fontWeightFromStyle } from '../../utility/fontWeightFromStyle';
+import { variableFontWeightRange } from '../../utility/variableFontWeightRange';
+import { parseFontFeatureSettings } from '../../utility/parseFontFeatureSettings';
 import { isValidString } from '../../utility/isValidString';
 import { clearChildNode } from '../../utility/clearChildNode';
 import { randomNumber } from '../../utility/randomNumber';
@@ -23,8 +28,167 @@ import WebFont from 'webfontloader';
 import './index.css';
 
 const theme = {};
-
 theme.font = {};
+
+theme.font.local = { display: false, ui: false };
+theme.font.localFaces = { display: [], ui: [] };
+
+theme.font.localFamilyName = (slot) => 'nightTabLocal' + (slot === 'display' ? 'Display' : 'Ui');
+
+theme.font.storage = (mode, key, value = false) => new Promise((resolve, reject) => {
+
+  if (!window.indexedDB) {
+    reject(new Error('IndexedDB is unavailable'));
+    return;
+  }
+
+  const request = window.indexedDB.open('nightTabLocalFonts', 1);
+
+  request.onupgradeneeded = () => {
+    request.result.createObjectStore('fonts');
+  };
+
+  request.onerror = () => reject(request.error);
+
+  request.onsuccess = () => {
+    const database = request.result;
+    const transaction = database.transaction('fonts', mode === 'get' ? 'readonly' : 'readwrite');
+    const store = transaction.objectStore('fonts');
+    const operation = mode === 'get' ? store.get(key) : store.put(value, key);
+
+    operation.onsuccess = () => resolve(operation.result);
+    operation.onerror = () => reject(operation.error);
+    transaction.oncomplete = () => database.close();
+    transaction.onerror = () => reject(transaction.error);
+  };
+
+});
+
+theme.font.installLocalFaces = (slot, familyName, faces) => {
+
+  const localFamily = theme.font.localFamilyName(slot);
+
+  theme.font.localFaces[slot].forEach(({ fontFace, url }) => {
+    document.fonts.delete(fontFace);
+    URL.revokeObjectURL(url);
+  });
+
+  // Each face gets a blob: URL instead of its binary data, so the browser reads
+  // and loads only the faces the page actually uses.
+  theme.font.localFaces[slot] = faces.map((face) => {
+    const url = URL.createObjectURL(face.data);
+    const fontFace = new FontFace(localFamily, 'url("' + url + '")', {
+      weight: face.weight,
+      style: face.style
+    });
+
+    document.fonts.add(fontFace);
+
+    return { fontFace, url };
+  });
+
+  theme.font.local[slot] = familyName;
+
+  if (slot === 'display') {
+    theme.font.display.render();
+  } else {
+    theme.font.ui.render();
+  }
+
+};
+
+// Resolves to true when the font is available from the local font cache.
+theme.font.restoreLocal = async (slot, familyName) => {
+
+  if (theme.font.local[slot] && theme.font.local[slot].toLowerCase() === familyName.toLowerCase()) { return true; }
+
+  try {
+    const storedFont = await theme.font.storage('get', slot);
+
+    if (storedFont && storedFont.familyName.toLowerCase() === familyName.toLowerCase() && trimString(state.get.current().theme.font[slot].name).toLowerCase() === familyName.toLowerCase()) {
+      theme.font.installLocalFaces(slot, storedFont.familyName, storedFont.faces);
+      return true;
+    }
+  } catch (error) {
+    // Cached font data cannot be read; fall back to Google Fonts.
+  }
+
+  return false;
+
+};
+
+// Use the cached local font when there is one, otherwise ask Google Fonts.
+theme.font.loadFamily = (slot, familyName) => {
+
+  if (!isValidString(familyName)) { return; }
+
+  theme.font.restoreLocal(slot, familyName).then((restored) => {
+    if (!restored) {
+      WebFont.load({
+        google: { families: [familyName + ':100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i'] }
+      });
+    }
+  });
+
+};
+
+const sameBytes = (a, b) => a.length === b.length && a.every((byte, index) => byte === b[index]);
+
+// Look the font name up among locally installed fonts and cache its files.
+// queryLocalFonts() needs transient user activation on every call, so this
+// runs from the font name field's change event. Failures are silent: the
+// font then comes from Google Fonts or the browser's own font matching.
+theme.font.loadLocal = async (slot, familyName) => {
+
+  if (!window.queryLocalFonts || !window.FontFace) { return; }
+
+  const requestedFamily = trimString(familyName);
+
+  if (!isValidString(requestedFamily)) { return; }
+
+  try {
+    const availableFonts = await window.queryLocalFonts();
+    const matchingFonts = availableFonts.filter((font) => [font.family, font.fullName, font.postscriptName].some((name) => name && name.toLowerCase() === requestedFamily.toLowerCase()));
+
+    if (matchingFonts.length === 0) { return; }
+
+    const instances = await Promise.all(matchingFonts.map(async (font) => ({
+      data: await font.blob(),
+      weight: fontWeightFromStyle(font.style),
+      style: /italic|oblique/i.test(font.style) ? 'italic' : 'normal'
+    })));
+
+    // The named instances of a variable font all come back as the same file.
+    // Keep one copy per file and give it the whole weight range.
+    const faces = [];
+
+    for (const instance of instances) {
+      const bytes = new Uint8Array(await instance.data.arrayBuffer());
+      const face = faces.find((item) => item.style === instance.style && sameBytes(item.bytes, bytes));
+
+      if (face) {
+        face.weights.push(Number(instance.weight));
+      } else {
+        faces.push({ ...instance, bytes, weights: [Number(instance.weight)] });
+      }
+    }
+
+    faces.forEach((face) => {
+      const range = variableFontWeightRange(face.bytes) || (face.weights.length > 1 ? [Math.min(...face.weights), Math.max(...face.weights)] : false);
+
+      if (range) { face.weight = range.join(' '); }
+
+      delete face.bytes;
+      delete face.weights;
+    });
+
+    theme.font.installLocalFaces(slot, requestedFamily, faces);
+    await theme.font.storage('put', slot, { familyName: requestedFamily, faces: faces });
+  } catch (error) {
+    // Permission denied, no activation, or IndexedDB unavailable.
+  }
+
+};
 
 theme.font.display = {
   timer: false,
@@ -37,16 +201,7 @@ theme.font.display = {
   },
   load: () => {
 
-    const displayFont = trimString(state.get.current().theme.font.display.name);
-
-    if (isValidString(displayFont)) {
-
-      WebFont.load({
-        // fontloading: (familyName, fvd) => { console.log('fontloading:', familyName); },
-        google: { families: [trimString(displayFont) + ':100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i'] }
-      });
-
-    }
+    theme.font.loadFamily('display', trimString(state.get.current().theme.font.display.name));
 
     theme.font.display.render();
 
@@ -55,9 +210,12 @@ theme.font.display = {
 
     const html = document.querySelector('html');
 
-    if (isValidString(trimString(state.get.current().theme.font.display.name))) {
+    const displayFont = trimString(state.get.current().theme.font.display.name);
 
-      html.style.setProperty('--theme-font-display-name', '"' + trimString(state.get.current().theme.font.display.name) + '", "Fjalla One", sans-serif');
+    if (isValidString(displayFont)) {
+
+      const localFamily = theme.font.local.display && theme.font.local.display.toLowerCase() === displayFont.toLowerCase() ? theme.font.localFamilyName('display') : false;
+      html.style.setProperty('--theme-font-display-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + displayFont + '", "Fjalla One", sans-serif');
 
     } else {
 
@@ -79,16 +237,7 @@ theme.font.ui = {
   },
   load: () => {
 
-    const uiFont = trimString(state.get.current().theme.font.ui.name);
-
-    if (isValidString(uiFont)) {
-
-      WebFont.load({
-        // fontloading: (familyName, fvd) => { console.log('fontloading:', familyName); },
-        google: { families: [trimString(uiFont) + ':100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i'] }
-      });
-
-    }
+    theme.font.loadFamily('ui', trimString(state.get.current().theme.font.ui.name));
 
     theme.font.ui.render();
 
@@ -97,9 +246,12 @@ theme.font.ui = {
 
     const html = document.querySelector('html');
 
-    if (isValidString(trimString(state.get.current().theme.font.ui.name))) {
+    const uiFont = trimString(state.get.current().theme.font.ui.name);
 
-      html.style.setProperty('--theme-font-ui-name', '"' + trimString(state.get.current().theme.font.ui.name) + '", "Open Sans", sans-serif');
+    if (isValidString(uiFont)) {
+
+      const localFamily = theme.font.local.ui && theme.font.local.ui.toLowerCase() === uiFont.toLowerCase() ? theme.font.localFamilyName('ui') : false;
+      html.style.setProperty('--theme-font-ui-name', (localFamily ? '"' + localFamily + '", ' : '') + '"' + uiFont + '", "Open Sans", sans-serif');
 
     } else {
 
@@ -110,27 +262,49 @@ theme.font.ui = {
   }
 };
 
+theme.font.featureSettings = {
+  parse: parseFontFeatureSettings,
+  render: (type) => {
+    const settings = state.get.current().theme.font[type].featureSettings;
+    const html = document.querySelector('html');
+    const parsed = theme.font.featureSettings.parse(settings);
+
+    html.style.setProperty(`--theme-font-${type}-feature-settings`, parsed || 'normal');
+
+    // The settings field exists only while the menu is open.
+    const input = document.getElementById(`theme-font-${type}-feature-settings`);
+
+    if (input) { theme.font.featureSettings.validate(type, input); }
+  },
+  validate: (type, input) => {
+    const invalid = theme.font.featureSettings.parse(state.get.current().theme.font[type].featureSettings) === false;
+
+    input.setAttribute('aria-invalid', invalid);
+    input.setCustomValidity(invalid ? message.get('menuContentThemeFontFeatureSettingsInvalid') : '');
+  }
+};
+
 theme.color = {
   render: () => {
     const html = document.querySelector('html');
 
-    let shades = (state.get.current().theme.color.contrast.end - state.get.current().theme.color.contrast.start) / (state.get.current().theme.color.shades - 1);
+    const shades = (state.get.current().theme.color.contrast.end - state.get.current().theme.color.contrast.start) / (state.get.current().theme.color.shades - 1);
 
     for (var type in state.get.current().theme.color.range) {
 
       for (var i = 0; i < state.get.current().theme.color.shades; i++) {
 
-        let hsl = JSON.parse(JSON.stringify(state.get.current().theme.color.range[type]));
+        const hsl = JSON.parse(JSON.stringify(state.get.current().theme.color.range[type]));
 
         hsl.l = Math.round((shades * i) + state.get.current().theme.color.contrast.start);
 
-        let rgb = convertColor.hsl.rgb(hsl);
+        const rgb = convertColor.hsl.rgb(hsl);
 
-        for (let key in rgb) {
+        for (const key in rgb) {
           html.style.setProperty(`--theme-${type}-${i + 1}-${key}`, rgb[key]);
         }
 
-        for (let key in hsl) {
+        for (const key in hsl) {
           html.style.setProperty(`--theme-${type}-${i + 1}-${key}`, hsl[key]);
         }
 
@@ -275,7 +449,7 @@ theme.style = {
       theme.style.initial();
     });
   },
-  initial: () => {
+  initial: ({ dispatch = true } = {}) => {
     switch (state.get.current().theme.style) {
 
       case 'dark':
@@ -294,6 +468,8 @@ theme.style = {
         break;
 
     }
+
+    if (dispatch) window.dispatchEvent(new Event('nighttab-style-change'));
   },
   dark: () => {
     state.get.current().theme.style = 'dark';
@@ -440,13 +616,16 @@ theme.background.video = {
 };
 
 theme.init = () => {
-  theme.style.initial();
+  theme.style.initial({ dispatch: false });
+  syncPresetVariantState();
   theme.style.bind();
   theme.color.render();
   theme.accent.random.render();
   theme.accent.cycle.bind();
   theme.font.display.load();
   theme.font.ui.load();
+  theme.font.featureSettings.render('display');
+  theme.font.featureSettings.render('ui');
   theme.background.area.render();
   theme.background.image.render();
   theme.background.video.render();

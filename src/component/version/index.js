@@ -1,20 +1,20 @@
 export const version = {};
 
-version.number = '7.6.0';
+version.number = '7.7.0';
 
-version.name = 'Nebulous Lobster';
+version.name = 'Lunar Raccoon';
 
 version.compare = (a, b) => {
 
-  let pa = a.split('.');
+  const pa = a.split('.');
 
-  let pb = b.split('.');
+  const pb = b.split('.');
 
   for (let i = 0; i < 3; i++) {
 
-    let na = Number(pa[i]);
+    const na = Number(pa[i]);
 
-    let nb = Number(pb[i]);
+    const nb = Number(pb[i]);
 
     if (na > nb) {
       return 1;

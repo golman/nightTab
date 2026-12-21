@@ -1,5 +1,5 @@
 module.exports = [{
-  files: ["src/**/*.js"],
+  files: ["src/**/*.js", "test/**/*.mjs"],
   rules: {
     "no-duplicate-imports": "error",
     "prefer-const": "error"

@@ -180,7 +180,9 @@ debugSetting.bookmark = (parent) => {
     bookmark: new Button({
       text: 'Add 10 random bookmarks',
       style: ['line'],
-      func: () => {
+      func: async () => {
+
+        const icons = await fontawesome.load();
 
         for (var i = 0; i < 10; i++) {
 
@@ -200,15 +202,19 @@ debugSetting.bookmark = (parent) => {
 
           newBookmarkData.link.display.visual.type = 'icon';
 
-          const randomIcon = fontawesome[randomNumber(0, fontawesome.length - 1)];
+          const randomIcon = icons[randomNumber(0, icons.length - 1)];
 
           newBookmarkData.link.display.visual.icon.label = randomIcon.label;
           newBookmarkData.link.display.visual.icon.name = randomIcon.name;
 
           if (randomIcon.styles.includes('solid')) {
             newBookmarkData.link.display.visual.icon.prefix = 'fas';
+          } else if (randomIcon.styles.includes('regular')) {
+            newBookmarkData.link.display.visual.icon.prefix = 'far';
           } else if (randomIcon.styles.includes('brands')) {
             newBookmarkData.link.display.visual.icon.prefix = 'fab';
+          } else if (randomIcon.styles.includes('simple-icons')) {
+            newBookmarkData.link.display.visual.icon.prefix = 'si';
           }
 
           newBookmarkData.link.display.name.text = randomString({ adjectivesCount: 1 });

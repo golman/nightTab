@@ -578,6 +578,7 @@
   font-family: var(--theme-font-display-name);
   font-weight: var(--theme-font-display-weight);
   font-style: var(--theme-font-display-style);
+  font-feature-settings: var(--theme-font-display-feature-settings);
   font-size: calc(var(--bookmark-display-visual-size) * 0.1em);
 }
 
@@ -1108,6 +1109,7 @@
   font-family: var(--theme-font-ui-name);
   font-weight: var(--theme-font-ui-weight);
   font-style: var(--theme-font-ui-style);
+  font-feature-settings: var(--theme-font-ui-feature-settings);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

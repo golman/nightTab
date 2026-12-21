@@ -27,9 +27,9 @@ export const Suggest = function ({
     input: input
   };
 
-  this.open = () => {
+  this.open = async () => {
 
-    const results = this.suggestItems();
+    const results = await this.suggestItems();
 
     if (results.length > 0) {
 
@@ -193,9 +193,9 @@ export const Suggest = function ({
 
         results.forEach((item) => {
 
-          let li = node('li|class:suggest-list-item');
+          const li = node('li|class:suggest-list-item');
 
-          let resultItem = new Button({
+          const resultItem = new Button({
             text: false,
             style: ['link', 'ring'],
             classList: ['suggest-item'],
@@ -204,15 +204,19 @@ export const Suggest = function ({
             }
           });
 
-          let icon = node('span|class:suggest-icon fa-' + item.name);
+          const icon = item.styles.includes('simple-icons')
+            ? node('span|class:suggest-icon si si-' + item.name)
+            : node('span|class:suggest-icon fa-' + item.name);
 
           if (item.styles.includes('solid')) {
             icon.classList.add('fas');
+          } else if (item.styles.includes('regular')) {
+            icon.classList.add('far');
           } else if (item.styles.includes('brands')) {
             icon.classList.add('fab');
           }
 
-          let text = node('span:' + item.label + '|class:suggest-icon-text');
+          const text = node('span:' + item.label + '|class:suggest-icon-text');
 
           resultItem.button.appendChild(icon);
 
@@ -234,10 +238,12 @@ export const Suggest = function ({
 
   this.suggestItems = () => {
     const suggestType = {
-      fontawesomeIcon: (string) => {
+      fontawesomeIcon: async (string) => {
+        const icons = await fontawesome.load();
+
         if (isValidString(string)) {
 
-          return fontawesome.filter((item) => {
+          return icons.filter((item) => {
             let match = false;
 
             if (item.name.toLowerCase().includes(string) || item.label.toLowerCase().includes(string)) {
@@ -260,7 +266,7 @@ export const Suggest = function ({
           });
 
         } else {
-          return fontawesome;
+          return icons;
         }
       }
     };

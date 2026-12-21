@@ -22,6 +22,42 @@
   grid-gap: calc((var(--form-space) / 8) * 1em);
 }
 
+.theme-preset-section + .theme-preset-section {
+  margin-top: calc(var(--form-space) * 1em);
+}
+
+.theme-preset-legacy {
+  margin-top: calc((var(--form-space) / 4) * 1em);
+}
+
+.theme-preset-legacy-summary {
+  cursor: pointer;
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+.theme-preset-legacy[open] > .theme-preset-legacy-summary {
+  margin-bottom: calc((var(--form-space) / 8) * 1em);
+}
+
+.theme-preset-heading {
+  margin: 0 0 calc((var(--form-space) / 8) * 1em);
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+.theme-preset-variant {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc((var(--form-space) / 8) * 1em);
+  margin-bottom: calc((var(--form-space) / 4) * 1em);
+}
+
+.theme-preset-variant[hidden],
+.theme-preset-variant-row[hidden] {
+  display: none;
+}
+
 .theme-preset-tile {
   width: 100%;
   height: 100%;

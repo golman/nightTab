@@ -6,6 +6,8 @@ const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 
+const skipSimpleIconsFonts = (url, resourcePath) => !resourcePath.includes('simple-icons-font');
+
 const version = require('./src/manifest.json').version;
 const name = require('./src/locale/en_GB/messages.json').appName.message;
 
@@ -30,7 +32,7 @@ module.exports = merge(common, {
   module: {
     rules: [{
       test: /\.css$/i,
-      use: [MiniCssExtractPlugin.loader, 'css-loader'],
+      use: [MiniCssExtractPlugin.loader, { loader: 'css-loader', options: { url: { filter: skipSimpleIconsFonts } } }],
     }],
   },
   plugins: [

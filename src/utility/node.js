@@ -15,19 +15,19 @@ export const node = (string, node) => {
     // regex
     // find all : and split
     // ignore all \:
-    let pair = tag.split(/:(?!.*:\\)/);
+    const pair = tag.split(/:(?!.*:\\)/);
     tag = pair[0];
     // replace \: with :
     text = pair[1].replace('\\', ':');
   }
 
-  let element = document.createElement(tag);
+  const element = document.createElement(tag);
 
   if (text && text != '') {
     element.innerHTML = text;
   }
 
-  let attributes = string.slice(string.indexOf('|') + 1, string.length).split(',');
+  const attributes = string.slice(string.indexOf('|') + 1, string.length).split(',');
 
   // set attributes
   if (string.indexOf('|') > 0 && string.indexOf('|') < string.length - 1) {
@@ -74,7 +74,7 @@ export const node = (string, node) => {
 
           } else {
 
-            let div = document.createElement('div');
+            const div = document.createElement('div');
 
             div.innerHTML = item;
 
@@ -92,7 +92,7 @@ export const node = (string, node) => {
 
         } else {
 
-          let div = document.createElement('div');
+          const div = document.createElement('div');
 
           div.innerHTML = node;
 

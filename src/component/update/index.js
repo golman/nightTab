@@ -261,11 +261,11 @@ update.mod['7.0.0'] = function(data) {
     }
   };
 
-  let l = data.state.theme.color.hsl.l;
+  const l = data.state.theme.color.hsl.l;
 
-  let contrastStart = l - (data.state.theme.color.contrast.dark * 10);
+  const contrastStart = l - (data.state.theme.color.contrast.dark * 10);
 
-  let contrastEnd = l + (data.state.theme.color.contrast.light * 10);
+  const contrastEnd = l + (data.state.theme.color.contrast.light * 10);
 
   data.state.theme.color.contrast = {
     start: Math.round(contrastStart),

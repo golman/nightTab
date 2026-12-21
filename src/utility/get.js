@@ -12,7 +12,7 @@ export const get = ({
     while (address.length > 1) {
 
       // shift off and store the first key
-      let currentKey = address.shift();
+      const currentKey = address.shift();
 
       // if the key is not found make a new object
       if (!(currentKey in object)) {
@@ -29,7 +29,7 @@ export const get = ({
 
     }
 
-    let finalKey = address.shift();
+    const finalKey = address.shift();
 
     if (!(finalKey in object)) {
       return '';

@@ -5,6 +5,7 @@
   font-family: var(--theme-font-display-name);
   font-weight: var(--theme-font-display-weight);
   font-style: var(--theme-font-display-style);
+  font-feature-settings: var(--theme-font-display-feature-settings);
   display: inline-flex;
   flex-direction: row;
   justify-content: center;

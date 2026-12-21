@@ -181,3 +181,10 @@ input[type="text"]:disabled:focus::placeholder {
   background-color: transparent;
   box-shadow: var(--form-ring-accent);
 }
+
+input[type="text"][aria-invalid="true"],
+input[type="text"][aria-invalid="true"]:hover,
+input[type="text"][aria-invalid="true"]:focus {
+  z-index: 2;
+  box-shadow: var(--form-ring-invalid);
+}

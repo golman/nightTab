@@ -16,7 +16,7 @@ export const complexNode = ({
 
     } else {
 
-      let textNode = document.createTextNode(text);
+      const textNode = document.createTextNode(text);
 
       element.appendChild(textNode);
 
